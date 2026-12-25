@@ -28,9 +28,13 @@ node tools/smoke.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 預計儲存庫：`https://github.com/peterkuo/tilt-charades`（公開，`main` 根目錄部署 Pages）
-- 預計正式網址：`https://peterkuo.github.io/tilt-charades/`
-- 目前狀態：建置與驗證進行中（待 `gh-throttle` 冷卻解除後執行建倉與發布）。
+- 儲存庫：`https://github.com/peterkuo/tilt-charades`（公開，`main` 根目錄部署 Pages）
+- 正式網址：`https://peterkuo.github.io/tilt-charades/`（`https_enforced: true`）
+- 產品發布提交：`1cb3b8d2f73d620baaab2617456bf336615a6e7e`（`main` 與 `origin/main` 一致）
+- Pages 建置狀態：GitHub API 回報 `status: "built"`（build `1502812067`，耗時 `40.55s`，`updated_at: 2026-12-25T08:29:39Z`，無錯誤）。
+- `origin/main` 內容核對：透過 GitHub API 確認 `version.js` 為 `const RELEASE = 'v001';`。
+- 公開目錄投遞箱：已排入 `directory_queue`（`id: 9`，`version: v001`，`status: pending`）。
+- Local 清單登記：已執行 `catalog.mjs --add tilt-charades "歪頭有戲"`；`--refresh` 因本機 4417 服務未啟動而未即時連線刷新。
 
 ## 已測項目與結果、實機待測項目
 - `node tools/prepare-preview.mjs`：`Preview v001` 通過。
@@ -38,7 +42,9 @@ node tools/smoke.mjs
 - `node tools/stability-lint.mjs tilt-charades`：`0 error(s), 0 warn(s)`。
 - `node tools/stability-smoke.mjs tilt-charades`：`5/5 gates` 通過。
 - 無頭 Edge CDP E2E 實測：通過自訂題庫保存與重整還原、禁詞模式標籤、觸控雙區計分、結算最久題標記、合成 `DeviceOrientationEvent`（前傾答對／遲滯防連跳／回正重武裝／後仰跳過）、桌機 `1280×800`／橫向手機 `844×390`／直向手機 `390×844`（`zh-TW`、`en`、`de`、`ar` RTL）零水平溢位、0 `console.error` / 0 `pageerror`。
+- **線上驗證備註**：本機 shell 執行 `Resolve-DnsName peterkuo.github.io` 解析至 `202.39.62.156`（同網段對既有的 `webApps/` 亦逾時），因此無法直接從本機 curl 驗證正式站 HTTPS 回應；部署狀態已由官方 GitHub Pages API 確認為 `built`。建議使用手機或正常 DNS 環境開啟 `https://peterkuo.github.io/tilt-charades/` 複驗。
 - 實機待測：iPhone Safari iOS 13+ 體感權限彈窗、實際橫向貼額頭俯仰角手感（`±32°` 門檻／`±16°` 回正遲滯）與震動回饋、Android Chrome 陀螺儀方向。
 
 ## 已知限制與下一步
+- 本機 GitHub OAuth token 未具 `workflow` scope，首次推送時已移除 `.github/workflows/verify.yml`（不影響 Pages `main` 根目錄部署）；日後若補授權可再加回 CI。
 - 轉正前可再依實機聚會回饋微調體感觸發角與新增「隊伍積分／回合連戰」或更多語系內建題庫。

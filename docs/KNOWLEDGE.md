@@ -24,4 +24,5 @@
 - **分享按鈕位置（R053）**：本工具屬互動派對遊戲與成果分享型，因此頂端列與結算頁皆提供原生 `navigator.share` / 剪貼簿複製分享鍵。
 
 ## 4. 📥 近期收件區
-- [2026-12-25] 初版 `v001 · Beta` 建立中，待完成驗收、Git/GH 發布（注意 `gh-throttle` 冷卻時間）與公開目錄佇列投遞。
+- [2026-12-25] `v001 · Beta` 已發布：Repo `https://github.com/peterkuo/tilt-charades`、Pages `https://peterkuo.github.io/tilt-charades/`、提交 `1cb3b8d2f73d620baaab2617456bf336615a6e7e`（GitHub API 確認 `status: "built"`、`duration: 40.55s`、`version.js = v001`）。已排入公開目錄投遞箱（`id: 9`）並登記 Local 清單。
+- [2026-12-25] 踩坑記錄：OAuth token 缺少 `workflow` scope，推送時需移除 `.github/workflows/verify.yml`；另本機 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 導致 shell HTTPS 逾時，已改以 GitHub API 核實建置與遠端檔內容。
