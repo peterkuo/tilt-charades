@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#1c2026">
+  <meta name="apple-mobile-web-app-title" content="Tilt Charades">
+  <meta name="application-name" content="Tilt Charades">
+  <meta name="description" content="Tilt Charades — offline forehead tilt guessing game with 180+ prompts, 4 acting modes, custom decks, and dual-zone touch fallback.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tilt Charades">
+  <meta property="og:description" content="Hold your phone on your forehead and guess fast. 100% offline, 6 themed decks, 4 acting modes, motion tilt and touch fallback.">
+  <title>Tilt Charades</title>
+  <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/tilt-charades/">
+  <meta property="og:image" content="https://peterkuo.github.io/tilt-charades/icons/app-512.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://peterkuo.github.io/tilt-charades/">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./word-packs.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <strong id="appTitle">Tilt Charades</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small><span> · Beta</span><span> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Sound on" aria-pressed="true">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path d="m22 9-6 6"/>
+            <path d="m16 9 6 6"/>
+          </svg>
+        </button>
+        <button id="btnShareTop" class="icon-btn" type="button" aria-label="Share">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 8 5-5 5 5"/>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <!-- ==================== SETUP ==================== -->
+      <section id="screenSetup" class="screen screen-setup active" aria-labelledby="packHeading">
+        <div class="setup-section">
+          <div class="section-head">
+            <h2 id="packHeading" data-text="pickPack">Word Pack</h2>
+            <span id="deckCountMeta" class="meta-num">180 cards</span>
+          </div>
+          <div id="packGrid" class="pack-grid" role="radiogroup" aria-labelledby="packHeading"></div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-section">
+            <div class="section-head">
+              <h2 id="modeHeading" data-text="modeLabel">Acting Mode</h2>
+            </div>
+            <div id="modeGroup" class="segmented-grid" role="radiogroup" aria-labelledby="modeHeading">
+              <button type="button" class="seg-btn active" data-mode="talk" role="radio" aria-checked="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+                <span data-text="modeTalk">Explain</span>
+              </button>
+              <button type="button" class="seg-btn" data-mode="mime" role="radio" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                <span data-text="modeMime">Silent Mime</span>
+              </button>
+              <button type="button" class="seg-btn" data-mode="sfx" role="radio" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 5v14"/><path d="M14 9v6"/><path d="M18 7v10"/><path d="M22 12h0"/></svg>
+                <span data-text="modeSfx">Sound Only</span>
+              </button>
+              <button type="button" class="seg-btn" data-mode="taboo" role="radio" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                <span data-text="modeTaboo">Dialect / Taboo</span>
+              </button>
+            </div>
+            <p id="modeHintText" class="helper-line" data-text="modeHintTalk">Describe without saying the word</p>
+          </div>
+
+          <div class="setup-side">
+            <div class="setup-section">
+              <div class="section-head">
+                <h2 id="durationHeading" data-text="durationLabel">Round Time</h2>
+              </div>
+              <div id="durationGroup" class="pill-row" role="radiogroup" aria-labelledby="durationHeading">
+                <button type="button" class="pill-btn active" data-duration="60" role="radio" aria-checked="true">60s</button>
+                <button type="button" class="pill-btn" data-duration="90" role="radio" aria-checked="false">90s</button>
+              </div>
+            </div>
+
+            <div class="setup-section">
+              <div class="section-head">
+                <h2 id="controlHeading" data-text="controlLabel">Controls</h2>
+              </div>
+              <div id="controlGroup" class="pill-row" role="radiogroup" aria-labelledby="controlHeading">
+                <button type="button" class="pill-btn active" data-control="tilt" role="radio" aria-checked="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 17h.01"/></svg>
+                  <span data-text="controlTilt">Motion Tilt</span>
+                </button>
+                <button type="button" class="pill-btn" data-control="touch" role="radio" aria-checked="false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>
+                  <span data-text="controlTouch">Dual Touch</span>
+                </button>
+              </div>
+              <div class="sensor-row">
+                <span id="sensorStatus" class="sensor-pill"></span>
+                <button id="btnSensorPerm" class="perm-btn" type="button" hidden data-text="enableMotion">Enable Motion</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-dock">
+          <button id="btnStart" class="btn-primary" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8V4Z"/></svg>
+            <span data-text="startRound">Start Round</span>
+          </button>
+          <p class="key-hint" data-text="keyHint">Keys: → Correct · ← Skip · Esc End</p>
+        </div>
+      </section>
+
+      <!-- ==================== COUNTDOWN ==================== -->
+      <section id="screenCountdown" class="screen screen-countdown" hidden>
+        <button id="btnCancelCountdown" class="overlay-close" type="button" aria-label="Cancel">×</button>
+        <div class="countdown-card">
+          <div class="flap-seam" aria-hidden="true"></div>
+          <span id="countdownMode" class="mode-chip"></span>
+          <output id="countdownNum" class="countdown-num" dir="ltr">3</output>
+          <p id="countdownHint" class="countdown-hint" data-text="holdHint">Hold landscape on forehead, screen facing friends</p>
+        </div>
+      </section>
+
+      <!-- ==================== ACTIVE PLAY ==================== -->
+      <section id="screenPlay" class="screen screen-play" hidden>
+        <div class="timer-track" aria-hidden="true">
+          <div id="timerBarFill" class="timer-bar-fill"></div>
+        </div>
+
+        <div class="play-hud">
+          <div class="hud-left">
+            <span id="playModeBadge" class="mode-chip"></span>
+            <span id="rotateTip" class="rotate-tip" data-text="rotateHint">Tip: Rotate sideways for larger forehead text</span>
+          </div>
+          <div class="hud-right" dir="ltr">
+            <span class="hud-score" aria-live="polite">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <strong id="playScore">0</strong>
+            </span>
+            <output id="playTimer" class="hud-timer">60</output>
+            <button id="btnEndRound" class="hud-end-btn" type="button" aria-label="End">
+              <span data-text="endRound">End</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="wordCard" class="word-card" role="region" aria-live="polite">
+          <div class="flap-seam" aria-hidden="true"></div>
+          <span class="hinge hinge-left" aria-hidden="true"></span>
+          <span class="hinge hinge-right" aria-hidden="true"></span>
+
+          <div class="card-content">
+            <div id="cardWord" class="card-word">—</div>
+            <div id="cardTaboos" class="card-taboos" hidden></div>
+          </div>
+
+          <div id="tiltGauge" class="tilt-gauge" aria-hidden="true" hidden>
+            <span class="gauge-label gauge-up" data-text="skip">Skip</span>
+            <div class="gauge-track">
+              <span class="gauge-zone gauge-zone-pass"></span>
+              <span class="gauge-zone gauge-zone-mid"></span>
+              <span class="gauge-zone gauge-zone-ok"></span>
+              <span id="tiltNeedle" class="gauge-needle"></span>
+            </div>
+            <span class="gauge-label gauge-down" data-text="correct">Correct</span>
+          </div>
+
+          <div id="cardFeedback" class="card-feedback" hidden>
+            <svg id="fbIconOk" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <svg id="fbIconSkip" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg>
+            <span id="fbLabel"></span>
+          </div>
+
+          <div id="touchZones" class="touch-zones" dir="ltr" hidden>
+            <button id="zoneSkip" class="touch-zone zone-skip" type="button" aria-label="Skip">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+              <span data-text="skip">Skip</span>
+            </button>
+            <button id="zoneCorrect" class="touch-zone zone-correct" type="button" aria-label="Correct">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span data-text="correct">Correct</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="manualControls" class="manual-controls" dir="ltr">
+          <button id="btnManualSkip" class="manual-btn manual-skip" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+            <span data-text="skip">Skip</span>
+          </button>
+          <button id="btnManualCorrect" class="manual-btn manual-correct" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span data-text="correct">Correct</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SUMMARY ==================== -->
+      <section id="screenSummary" class="screen screen-summary" hidden aria-labelledby="sumHeading">
+        <div class="summary-header">
+          <div>
+            <h2 id="sumHeading" data-text="sumTitle">Round Complete</h2>
+            <p id="sumMeta" class="meta-line"></p>
+          </div>
+          <div class="summary-stats" dir="ltr">
+            <div class="stat-box stat-ok">
+              <strong id="sumCorrect">0</strong>
+              <span data-text="sumCorrect">Correct</span>
+            </div>
+            <div class="stat-box stat-skip">
+              <strong id="sumSkipped">0</strong>
+              <span data-text="sumSkipped">Skipped</span>
+            </div>
+            <div class="stat-box">
+              <strong id="sumTotal">0</strong>
+              <span data-text="sumTotal">Played</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="longestCard" class="longest-card" hidden>
+          <div class="longest-head">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span data-text="longestTitle">Longest Card of the Round</span>
+          </div>
+          <div class="longest-body">
+            <strong id="longestWord" class="longest-word">—</strong>
+            <div class="longest-meta">
+              <span id="longestStatus" class="status-pill"></span>
+              <span id="longestTime" class="meta-num">0.0s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-card">
+          <div class="section-head">
+            <h3 data-text="timelineTitle">Card Timeline</h3>
+          </div>
+          <ul id="summaryList" class="summary-list"></ul>
+          <p id="summaryEmpty" class="empty-msg" hidden data-text="noCardsPlayed">No cards scored this round.</p>
+        </div>
+
+        <div class="summary-actions">
+          <button id="btnPlayAgain" class="btn-primary" type="button" data-text="playAgain">Play Again</button>
+          <button id="btnBackSetup" class="btn-secondary" type="button" data-text="backSetup">Change Pack</button>
+          <button id="btnShareSummary" class="btn-secondary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+            <span data-text="shareRecap">Share Recap</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-block">
+      <h3 data-text="howTitle">How to Play</h3>
+      <p data-text="howText"></p>
+    </section>
+
+    <section class="dialog-block">
+      <div class="dialog-row-head">
+        <h3 data-text="customTitle">Custom Word Deck</h3>
+        <span id="customCountLabel" class="meta-num">0</span>
+      </div>
+      <p data-text="customDesc"></p>
+      <textarea id="customWordsInput" rows="5" data-placeholder="customPlaceholder" placeholder="Bubble Tea / Tapioca / Straw"></textarea>
+      <div class="custom-actions">
+        <button id="btnSaveCustom" class="btn-secondary" type="button" data-text="customSave">Save Deck</button>
+        <button id="btnClearCustom" class="btn-ghost" type="button" data-text="clear">Clear</button>
+        <span id="customStatus" class="meta-line" role="status"></span>
+      </div>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="tilt-charades.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <p class="dir-link-row"><a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="directoryLink">More free offline tools</a></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,5000 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#1c2026">
+  <meta name="apple-mobile-web-app-title" content="Tilt Charades">
+  <meta name="application-name" content="Tilt Charades">
+  <meta name="description" content="Tilt Charades — offline forehead tilt guessing game with 180+ prompts, 4 acting modes, custom decks, and dual-zone touch fallback.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tilt Charades">
+  <meta property="og:description" content="Hold your phone on your forehead and guess fast. 100% offline, 6 themed decks, 4 acting modes, motion tilt and touch fallback.">
+  <title>Tilt Charades</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --top-gap: 12px;
+  --bg: #f2efe8;
+  --surface: #fbfaf6;
+  --surface-alt: #eae5da;
+  --ink: #171a1f;
+  --ink-muted: #565d67;
+  --border: #d5cfc3;
+  --border-strong: #b9b1a2;
+  --slate: #1c2026;
+  --ok: #1c6b48;
+  --ok-soft: #e2f0e8;
+  --skip: #9e342d;
+  --skip-soft: #f5e5e3;
+  --brass: #9b6b18;
+  --brass-soft: #f7eedb;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-card: 0 2px 0 rgba(23, 26, 31, 0.07), 0 10px 26px rgba(23, 26, 31, 0.06);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-gap));
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+body.in-play {
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: none;
+}
+
+body.in-play .topbar {
+  display: none;
+}
+
+button, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 2px solid var(--slate);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(16px, env(safe-area-inset-bottom, 0px)));
+}
+
+body.in-play .app-shell {
+  max-width: 1200px;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(10px, env(safe-area-inset-bottom, 0px)));
+}
+
+/* ==================== TOPBAR ==================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.brand strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.version-line {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.version-line small {
+  font-size: inherit;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+  background: #ffffff;
+}
+
+.help-btn {
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+#language {
+  height: 38px;
+  max-width: 96px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+/* ==================== STAGE ==================== */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================== SETUP SCREEN ==================== */
+.screen-setup {
+  gap: 16px;
+  padding-bottom: 12px;
+}
+
+.setup-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-head h2,
+.section-head h3 {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.meta-num {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .pack-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.pack-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 76px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  text-align: start;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.pack-card:hover {
+  border-color: var(--border-strong);
+  background: #f8f6f1;
+}
+
+.pack-card.active {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: #f6f4ee;
+}
+
+.pack-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pack-icon {
+  display: inline-flex;
+  color: var(--ink-muted);
+}
+
+.pack-card.active .pack-icon {
+  color: #d6cfc0;
+}
+
+.pack-count {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.pack-card.active .pack-count {
+  color: #c5bdb0;
+}
+
+.pack-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .setup-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.setup-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.segmented-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.seg-btn.active {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: #f6f4ee;
+}
+
+.helper-line {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.pill-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-btn.active {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: #f6f4ee;
+}
+
+.sensor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sensor-pill {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.sensor-pill.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.sensor-pill.warn {
+  color: var(--brass);
+  font-weight: 600;
+}
+
+.perm-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--brass);
+  background: var(--brass-soft);
+  color: #5c3e08;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.start-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.btn-primary {
+  min-height: 56px;
+  padding: 12px 24px;
+  border: 1px solid var(--slate);
+  border-radius: var(--radius);
+  background: var(--slate);
+  color: #f8f6f0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 3px 0 rgba(23, 26, 31, 0.25);
+  transition: transform 80ms ease, background-color 140ms ease;
+}
+
+.btn-primary:hover {
+  background: #282e37;
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.btn-secondary:hover {
+  background: #ffffff;
+}
+
+.btn-ghost {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.key-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* ==================== COUNTDOWN ==================== */
+.screen-countdown {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.overlay-close {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.countdown-card {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  max-height: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px 20px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.countdown-num {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(6rem, 26vw, 13rem);
+  font-weight: 800;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  color: var(--slate);
+  letter-spacing: -0.04em;
+}
+
+.countdown-hint {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  max-width: 480px;
+  text-align: center;
+  font-size: clamp(1rem, 2.8vw, 1.3rem);
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+/* ==================== ACTIVE PLAY ==================== */
+.screen-play {
+  gap: 10px;
+  min-height: 0;
+}
+
+.timer-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.timer-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--slate);
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: background-color 200ms ease;
+}
+
+[dir="rtl"] .timer-bar-fill {
+  transform-origin: right center;
+}
+
+.timer-bar-fill.warn {
+  background: var(--brass);
+}
+
+.timer-bar-fill.danger {
+  background: var(--skip);
+}
+
+.play-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.mode-chip {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mode-chip.mode-mime {
+  border-color: var(--slate);
+  background: var(--slate);
+  color: #f6f4ee;
+}
+
+.mode-chip.mode-sfx {
+  border-color: var(--brass);
+  background: var(--brass-soft);
+  color: #5c3e08;
+}
+
+.mode-chip.mode-taboo {
+  border-color: var(--skip);
+  background: var(--skip-soft);
+  color: #6b1d17;
+}
+
+.rotate-tip {
+  display: none;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  .rotate-tip {
+    display: inline;
+  }
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.hud-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ok);
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hud-timer {
+  min-width: 54px;
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.hud-timer.warn {
+  border-color: var(--brass);
+  background: var(--brass-soft);
+  color: #5c3e08;
+}
+
+.hud-timer.danger {
+  border-color: var(--skip);
+  background: var(--skip-soft);
+  color: #6b1d17;
+}
+
+.hud-end-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.hud-end-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+/* Split-flap physical card */
+.word-card {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 34px;
+  border-radius: 22px;
+  border: 2px solid var(--border-strong);
+  background: linear-gradient(180deg, #fdfcf9 0%, #fbfaf6 49.5%, #f3f0e8 50.5%, #f1ede4 100%);
+  box-shadow: 0 5px 0 rgba(23, 26, 31, 0.1), 0 18px 40px rgba(23, 26, 31, 0.08);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.flap-seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgba(23, 26, 31, 0.08);
+  pointer-events: none;
+}
+
+.hinge {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 28px;
+  border-radius: 3px;
+  background: var(--slate);
+  pointer-events: none;
+}
+
+.hinge-left {
+  left: -4px;
+}
+
+.hinge-right {
+  right: -4px;
+}
+
+.card-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.card-word {
+  width: 100%;
+  font-size: clamp(2.8rem, 11vw, 7.2rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.card-word.len-md {
+  font-size: clamp(2.2rem, 8.2vw, 5.4rem);
+}
+
+.card-word.len-lg {
+  font-size: clamp(1.75rem, 6vw, 4rem);
+}
+
+.card-taboos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.taboo-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--skip);
+}
+
+.taboo-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--skip);
+  background: var(--skip-soft);
+  color: #6b1d17;
+  font-size: clamp(0.88rem, 2.2vw, 1.15rem);
+  font-weight: 700;
+}
+
+/* Minimal tilt angle gauge */
+.tilt-gauge {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(340px, 78%);
+  pointer-events: none;
+}
+
+.gauge-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.gauge-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  display: flex;
+  overflow: hidden;
+}
+
+.gauge-zone-pass {
+  width: 24%;
+  background: rgba(158, 52, 45, 0.28);
+}
+
+.gauge-zone-mid {
+  width: 52%;
+  background: rgba(23, 26, 31, 0.08);
+}
+
+.gauge-zone-ok {
+  width: 24%;
+  background: rgba(28, 107, 72, 0.28);
+}
+
+.gauge-needle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--slate);
+  transform: translateX(-50%);
+}
+
+/* Flash overlay on feedback */
+.card-feedback {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: clamp(2rem, 6.5vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.word-card.fb-correct {
+  border-color: var(--ok);
+}
+
+.word-card.fb-correct .card-feedback {
+  background: var(--ok);
+}
+
+.word-card.fb-skip {
+  border-color: var(--skip);
+}
+
+.word-card.fb-skip .card-feedback {
+  background: var(--skip);
+}
+
+/* Dual-zone touch fallback layer */
+.touch-zones {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.touch-zone {
+  position: relative;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  transition: background-color 110ms ease;
+}
+
+.zone-skip {
+  border-right: 1px dashed rgba(23, 26, 31, 0.14);
+}
+
+.zone-skip:active {
+  background: rgba(158, 52, 45, 0.11);
+  color: var(--skip);
+}
+
+.zone-correct:active {
+  background: rgba(28, 107, 72, 0.11);
+  color: var(--ok);
+}
+
+/* Manual override corner controls in Tilt mode */
+.manual-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.manual-btn {
+  flex: 1;
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 0.94rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.manual-skip {
+  color: var(--skip);
+  border-color: rgba(158, 52, 45, 0.35);
+}
+
+.manual-skip:hover {
+  background: var(--skip-soft);
+}
+
+.manual-correct {
+  color: var(--ok);
+  border-color: rgba(28, 107, 72, 0.35);
+}
+
+.manual-correct:hover {
+  background: var(--ok-soft);
+}
+
+/* Landscape phone ultra-clean sizing */
+@media (max-height: 500px) and (orientation: landscape) {
+  .word-card {
+    min-height: 190px;
+    padding: 18px 28px;
+  }
+  .card-word {
+    font-size: clamp(2.4rem, 13vh, 6.2rem);
+  }
+  .manual-btn {
+    min-height: 42px;
+  }
+  .tilt-gauge {
+    bottom: 8px;
+  }
+}
+
+/* ==================== SUMMARY SCREEN ==================== */
+.screen-summary {
+  gap: 14px;
+  padding-bottom: 16px;
+}
+
+.summary-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.summary-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.meta-line {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.summary-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.stat-box {
+  min-width: 72px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.stat-box strong {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-box span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.stat-ok {
+  border-color: rgba(28, 107, 72, 0.35);
+  background: var(--ok-soft);
+}
+
+.stat-ok strong {
+  color: var(--ok);
+}
+
+.stat-skip {
+  border-color: rgba(158, 52, 45, 0.32);
+  background: var(--skip-soft);
+}
+
+.stat-skip strong {
+  color: var(--skip);
+}
+
+.longest-card {
+  border: 1.5px solid var(--brass);
+  background: var(--brass-soft);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.longest-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #6b4709;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.longest-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.longest-word {
+  font-size: clamp(1.35rem, 4.5vw, 1.9rem);
+  font-weight: 800;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.longest-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-pill.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid rgba(28, 107, 72, 0.35);
+}
+
+.status-pill.skip {
+  background: var(--skip-soft);
+  color: var(--skip);
+  border: 1px solid rgba(158, 52, 45, 0.32);
+}
+
+.timeline-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid transparent;
+}
+
+.summary-row.is-longest {
+  background: var(--brass-soft);
+  border-color: rgba(155, 107, 24, 0.45);
+}
+
+.row-word-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.row-word {
+  font-size: 0.96rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.row-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ok);
+}
+
+.row-bar-fill.skip {
+  background: var(--skip);
+}
+
+.summary-row.is-longest .row-bar-fill {
+  background: var(--brass);
+}
+
+.row-sec {
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  min-width: 44px;
+  text-align: end;
+}
+
+.empty-msg {
+  margin: 10px 0 4px;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.summary-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .summary-actions {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}
+
+/* ==================== TOAST ==================== */
+.toast {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--slate);
+  color: #f8f6f0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+/* ==================== DIALOG ==================== */
+dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+}
+
+dialog::backdrop {
+  background: rgba(23, 26, 31, 0.45);
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+dialog h3 {
+  margin: 16px 0 6px;
+  font-size: 0.96rem;
+}
+
+dialog p {
+  margin: 6px 0 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+#close {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.dialog-block {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-block h3 {
+  margin-top: 0;
+}
+
+.dialog-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#customWordsInput {
+  width: 100%;
+  min-height: 112px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  resize: vertical;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.custom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#update {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--slate);
+  background: var(--slate);
+  color: #f8f6f0;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#updateStatus {
+  display: block;
+  min-height: 1.2em;
+  font-size: 0.84rem;
+  color: var(--ok);
+  margin-bottom: 8px;
+}
+
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 8px;
+}
+
+#offline small {
+  color: var(--ink-muted);
+  font-weight: 500;
+  font-size: 0.76rem;
+}
+
+#versions {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+#versions summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.current-version {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+#pastVersions {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+#pastVersions li div,
+#pastVersions li span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#pastVersions a {
+  color: var(--slate);
+  font-weight: 600;
+}
+
+#allVersions {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.dir-link-row {
+  margin-top: 14px;
+}
+
+.dir-link-row a {
+  color: var(--slate);
+  font-weight: 600;
+}
+
+dialog footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+dialog footer a {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--slate);
+  text-decoration: underline;
+}
+
+dialog footer details {
+  margin-top: 8px;
+}
+
+dialog footer pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.72rem;
+  background: var(--bg);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+/* ==================== SMALL PHONE POLISH ==================== */
+@media (max-width: 420px) {
+  .topbar {
+    gap: 6px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+  #language {
+    height: 34px;
+    max-width: 98px;
+    padding: 0 4px 0 6px;
+    font-size: 0.75rem;
+  }
+  .brand strong {
+    font-size: 0.96rem;
+  }
+  .summary-row {
+    grid-template-columns: minmax(0, 1.3fr) minmax(56px, 0.8fr) auto;
+    gap: 6px;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <strong id="appTitle">Tilt Charades</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small><span> · Beta</span><span> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Sound on" aria-pressed="true">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path d="m22 9-6 6"/>
+            <path d="m16 9 6 6"/>
+          </svg>
+        </button>
+        <button id="btnShareTop" class="icon-btn" type="button" aria-label="Share">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 8 5-5 5 5"/>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <!-- ==================== SETUP ==================== -->
+      <section id="screenSetup" class="screen screen-setup active" aria-labelledby="packHeading">
+        <div class="setup-section">
+          <div class="section-head">
+            <h2 id="packHeading" data-text="pickPack">Word Pack</h2>
+            <span id="deckCountMeta" class="meta-num">180 cards</span>
+          </div>
+          <div id="packGrid" class="pack-grid" role="radiogroup" aria-labelledby="packHeading"></div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-section">
+            <div class="section-head">
+              <h2 id="modeHeading" data-text="modeLabel">Acting Mode</h2>
+            </div>
+            <div id="modeGroup" class="segmented-grid" role="radiogroup" aria-labelledby="modeHeading">
+              <button type="button" class="seg-btn active" data-mode="talk" role="radio" aria-checked="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+                <span data-text="modeTalk">Explain</span>
+              </button>
+              <button type="button" class="seg-btn" data-mode="mime" role="radio" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                <span data-text="modeMime">Silent Mime</span>
+              </button>
+              <button type="button" class="seg-btn" data-mode="sfx" role="radio" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 5v14"/><path d="M14 9v6"/><path d="M18 7v10"/><path d="M22 12h0"/></svg>
+                <span data-text="modeSfx">Sound Only</span>
+              </button>
+              <button type="button" class="seg-btn" data-mode="taboo" role="radio" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                <span data-text="modeTaboo">Dialect / Taboo</span>
+              </button>
+            </div>
+            <p id="modeHintText" class="helper-line" data-text="modeHintTalk">Describe without saying the word</p>
+          </div>
+
+          <div class="setup-side">
+            <div class="setup-section">
+              <div class="section-head">
+                <h2 id="durationHeading" data-text="durationLabel">Round Time</h2>
+              </div>
+              <div id="durationGroup" class="pill-row" role="radiogroup" aria-labelledby="durationHeading">
+                <button type="button" class="pill-btn active" data-duration="60" role="radio" aria-checked="true">60s</button>
+                <button type="button" class="pill-btn" data-duration="90" role="radio" aria-checked="false">90s</button>
+              </div>
+            </div>
+
+            <div class="setup-section">
+              <div class="section-head">
+                <h2 id="controlHeading" data-text="controlLabel">Controls</h2>
+              </div>
+              <div id="controlGroup" class="pill-row" role="radiogroup" aria-labelledby="controlHeading">
+                <button type="button" class="pill-btn active" data-control="tilt" role="radio" aria-checked="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 17h.01"/></svg>
+                  <span data-text="controlTilt">Motion Tilt</span>
+                </button>
+                <button type="button" class="pill-btn" data-control="touch" role="radio" aria-checked="false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>
+                  <span data-text="controlTouch">Dual Touch</span>
+                </button>
+              </div>
+              <div class="sensor-row">
+                <span id="sensorStatus" class="sensor-pill"></span>
+                <button id="btnSensorPerm" class="perm-btn" type="button" hidden data-text="enableMotion">Enable Motion</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-dock">
+          <button id="btnStart" class="btn-primary" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8V4Z"/></svg>
+            <span data-text="startRound">Start Round</span>
+          </button>
+          <p class="key-hint" data-text="keyHint">Keys: → Correct · ← Skip · Esc End</p>
+        </div>
+      </section>
+
+      <!-- ==================== COUNTDOWN ==================== -->
+      <section id="screenCountdown" class="screen screen-countdown" hidden>
+        <button id="btnCancelCountdown" class="overlay-close" type="button" aria-label="Cancel">×</button>
+        <div class="countdown-card">
+          <div class="flap-seam" aria-hidden="true"></div>
+          <span id="countdownMode" class="mode-chip"></span>
+          <output id="countdownNum" class="countdown-num" dir="ltr">3</output>
+          <p id="countdownHint" class="countdown-hint" data-text="holdHint">Hold landscape on forehead, screen facing friends</p>
+        </div>
+      </section>
+
+      <!-- ==================== ACTIVE PLAY ==================== -->
+      <section id="screenPlay" class="screen screen-play" hidden>
+        <div class="timer-track" aria-hidden="true">
+          <div id="timerBarFill" class="timer-bar-fill"></div>
+        </div>
+
+        <div class="play-hud">
+          <div class="hud-left">
+            <span id="playModeBadge" class="mode-chip"></span>
+            <span id="rotateTip" class="rotate-tip" data-text="rotateHint">Tip: Rotate sideways for larger forehead text</span>
+          </div>
+          <div class="hud-right" dir="ltr">
+            <span class="hud-score" aria-live="polite">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <strong id="playScore">0</strong>
+            </span>
+            <output id="playTimer" class="hud-timer">60</output>
+            <button id="btnEndRound" class="hud-end-btn" type="button" aria-label="End">
+              <span data-text="endRound">End</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="wordCard" class="word-card" role="region" aria-live="polite">
+          <div class="flap-seam" aria-hidden="true"></div>
+          <span class="hinge hinge-left" aria-hidden="true"></span>
+          <span class="hinge hinge-right" aria-hidden="true"></span>
+
+          <div class="card-content">
+            <div id="cardWord" class="card-word">—</div>
+            <div id="cardTaboos" class="card-taboos" hidden></div>
+          </div>
+
+          <div id="tiltGauge" class="tilt-gauge" aria-hidden="true" hidden>
+            <span class="gauge-label gauge-up" data-text="skip">Skip</span>
+            <div class="gauge-track">
+              <span class="gauge-zone gauge-zone-pass"></span>
+              <span class="gauge-zone gauge-zone-mid"></span>
+              <span class="gauge-zone gauge-zone-ok"></span>
+              <span id="tiltNeedle" class="gauge-needle"></span>
+            </div>
+            <span class="gauge-label gauge-down" data-text="correct">Correct</span>
+          </div>
+
+          <div id="cardFeedback" class="card-feedback" hidden>
+            <svg id="fbIconOk" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <svg id="fbIconSkip" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg>
+            <span id="fbLabel"></span>
+          </div>
+
+          <div id="touchZones" class="touch-zones" dir="ltr" hidden>
+            <button id="zoneSkip" class="touch-zone zone-skip" type="button" aria-label="Skip">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+              <span data-text="skip">Skip</span>
+            </button>
+            <button id="zoneCorrect" class="touch-zone zone-correct" type="button" aria-label="Correct">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span data-text="correct">Correct</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="manualControls" class="manual-controls" dir="ltr">
+          <button id="btnManualSkip" class="manual-btn manual-skip" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+            <span data-text="skip">Skip</span>
+          </button>
+          <button id="btnManualCorrect" class="manual-btn manual-correct" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <span data-text="correct">Correct</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SUMMARY ==================== -->
+      <section id="screenSummary" class="screen screen-summary" hidden aria-labelledby="sumHeading">
+        <div class="summary-header">
+          <div>
+            <h2 id="sumHeading" data-text="sumTitle">Round Complete</h2>
+            <p id="sumMeta" class="meta-line"></p>
+          </div>
+          <div class="summary-stats" dir="ltr">
+            <div class="stat-box stat-ok">
+              <strong id="sumCorrect">0</strong>
+              <span data-text="sumCorrect">Correct</span>
+            </div>
+            <div class="stat-box stat-skip">
+              <strong id="sumSkipped">0</strong>
+              <span data-text="sumSkipped">Skipped</span>
+            </div>
+            <div class="stat-box">
+              <strong id="sumTotal">0</strong>
+              <span data-text="sumTotal">Played</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="longestCard" class="longest-card" hidden>
+          <div class="longest-head">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span data-text="longestTitle">Longest Card of the Round</span>
+          </div>
+          <div class="longest-body">
+            <strong id="longestWord" class="longest-word">—</strong>
+            <div class="longest-meta">
+              <span id="longestStatus" class="status-pill"></span>
+              <span id="longestTime" class="meta-num">0.0s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-card">
+          <div class="section-head">
+            <h3 data-text="timelineTitle">Card Timeline</h3>
+          </div>
+          <ul id="summaryList" class="summary-list"></ul>
+          <p id="summaryEmpty" class="empty-msg" hidden data-text="noCardsPlayed">No cards scored this round.</p>
+        </div>
+
+        <div class="summary-actions">
+          <button id="btnPlayAgain" class="btn-primary" type="button" data-text="playAgain">Play Again</button>
+          <button id="btnBackSetup" class="btn-secondary" type="button" data-text="backSetup">Change Pack</button>
+          <button id="btnShareSummary" class="btn-secondary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+            <span data-text="shareRecap">Share Recap</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-block">
+      <h3 data-text="howTitle">How to Play</h3>
+      <p data-text="howText"></p>
+    </section>
+
+    <section class="dialog-block">
+      <div class="dialog-row-head">
+        <h3 data-text="customTitle">Custom Word Deck</h3>
+        <span id="customCountLabel" class="meta-num">0</span>
+      </div>
+      <p data-text="customDesc"></p>
+      <textarea id="customWordsInput" rows="5" data-placeholder="customPlaceholder" placeholder="Bubble Tea / Tapioca / Straw"></textarea>
+      <div class="custom-actions">
+        <button id="btnSaveCustom" class="btn-secondary" type="button" data-text="customSave">Save Deck</button>
+        <button id="btnClearCustom" class="btn-ghost" type="button" data-text="clear">Clear</button>
+        <span id="customStatus" class="meta-line" role="status"></span>
+      </div>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Tilt Charades",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "directoryLink": "More free offline tools",
+    "share": "Share",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "copied": "Copied",
+    "pickPack": "Word Pack",
+    "packMix": "All Mixed",
+    "packFood": "Food & Night Market",
+    "packAnimals": "Animals & Actions",
+    "packMedia": "Movies & Songs",
+    "packObjects": "Everyday Objects",
+    "packWork": "Work & Campus",
+    "packIdioms": "Idioms & Phrases",
+    "packCustom": "Custom Deck",
+    "cardsUnit": "cards",
+    "modeLabel": "Acting Mode",
+    "modeTalk": "Explain",
+    "modeMime": "Silent Mime",
+    "modeSfx": "Sound Only",
+    "modeTaboo": "Dialect / Taboo",
+    "modeHintTalk": "Describe without saying the word",
+    "modeHintMime": "No talking — act it out",
+    "modeHintSfx": "Sound effects & humming only",
+    "modeHintTaboo": "Avoid the listed keywords",
+    "durationLabel": "Round Time",
+    "controlLabel": "Controls",
+    "controlTilt": "Motion Tilt",
+    "controlTouch": "Dual Touch",
+    "enableMotion": "Enable Motion",
+    "sensorReady": "Tilt ready · Nod down = Correct",
+    "sensorPending": "Waiting for motion sensor…",
+    "sensorDenied": "Motion blocked · Using touch zones",
+    "sensorUnsupported": "No gyroscope · Using touch zones",
+    "touchReady": "Left = Skip · Right = Correct",
+    "startRound": "Start Round",
+    "emptyCustom": "Add custom words in ? first",
+    "keyHint": "Keys: → Correct · ← Skip · Esc End",
+    "holdHint": "Hold landscape on forehead, screen facing friends",
+    "touchHoldHint": "Tap right for Correct, left for Skip",
+    "rotateHint": "Tip: Rotate sideways for larger forehead text",
+    "cancel": "Cancel",
+    "endRound": "End",
+    "correct": "Correct",
+    "skip": "Skip",
+    "tabooPrefix": "No saying:",
+    "sumTitle": "Round Complete",
+    "sumCorrect": "Correct",
+    "sumSkipped": "Skipped",
+    "sumTotal": "Played",
+    "longestTitle": "Longest Card of the Round",
+    "timelineTitle": "Card Timeline",
+    "noCardsPlayed": "No cards scored this round.",
+    "playAgain": "Play Again",
+    "backSetup": "Change Pack",
+    "shareRecap": "Share Recap",
+    "customTitle": "Custom Word Deck",
+    "customDesc": "Paste one word per line. Add optional taboo words after “/” or “,” (saved only on this device).",
+    "customPlaceholder": "Bubble Tea / Tapioca / Straw\nNight Market\nKaraoke / Singing",
+    "customSave": "Save Deck",
+    "customSaved": "Custom deck saved",
+    "customCleared": "Custom deck cleared",
+    "howTitle": "How to Play",
+    "howText": "Hold your phone horizontally against your forehead facing friends. Nod forward (screen faces floor) when you get it right; tilt back (screen faces ceiling) to skip. Use Dual Touch on bumpy rides or devices without a gyroscope."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "歪頭有戲",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "directoryLink": "更多免費離線小工具",
+    "share": "分享",
+    "soundOn": "音效開啟",
+    "soundOff": "音效靜音",
+    "copied": "已複製",
+    "pickPack": "選擇題庫",
+    "packMix": "全部混搭",
+    "packFood": "日常食物夜市",
+    "packAnimals": "動物與動作",
+    "packMedia": "影視歌曲",
+    "packObjects": "生活物品",
+    "packWork": "職場校園",
+    "packIdioms": "成語俗諺",
+    "packCustom": "自訂題庫",
+    "cardsUnit": "題",
+    "modeLabel": "演出模式",
+    "modeTalk": "一般講詞",
+    "modeMime": "比手畫腳",
+    "modeSfx": "擬聲詞",
+    "modeTaboo": "台語・禁詞",
+    "modeHintTalk": "口頭描述，不可說出題目字",
+    "modeHintMime": "全程禁語，只能比手畫腳",
+    "modeHintSfx": "只能發出音效或哼唱節奏",
+    "modeHintTaboo": "用台語提示，或避開下方禁詞",
+    "durationLabel": "回合秒數",
+    "controlLabel": "操作方式",
+    "controlTilt": "體感傾角",
+    "controlTouch": "觸控雙區",
+    "enableMotion": "開啟體感權限",
+    "sensorReady": "體感就緒 · 往前點頭＝答對",
+    "sensorPending": "等待感應器訊號…",
+    "sensorDenied": "未授權體感 · 已切為觸控雙區",
+    "sensorUnsupported": "無陀螺儀 · 已切為觸控雙區",
+    "touchReady": "點左半＝跳過 · 點右半＝答對",
+    "startRound": "開始遊戲",
+    "emptyCustom": "請先到「？」貼上自訂題目",
+    "keyHint": "鍵盤：→ 答對 · ← 跳過 · Esc 結束",
+    "holdHint": "橫拿手機貼額頭，螢幕朝向提示者",
+    "touchHoldHint": "點右半邊答對、點左半邊跳過",
+    "rotateHint": "建議橫拿手機，字體更大更好看",
+    "cancel": "取消",
+    "endRound": "結束",
+    "correct": "答對",
+    "skip": "跳過",
+    "tabooPrefix": "禁詞：",
+    "sumTitle": "本回合結算",
+    "sumCorrect": "答對",
+    "sumSkipped": "跳過",
+    "sumTotal": "總題數",
+    "longestTitle": "全場卡最久的那一題",
+    "timelineTitle": "逐題耗時紀錄",
+    "noCardsPlayed": "本回合尚未作答。",
+    "playAgain": "再來一局",
+    "backSetup": "換個題庫",
+    "shareRecap": "分享戰績",
+    "customTitle": "自訂題庫",
+    "customDesc": "每行一題，可在「/」或「,」後加上禁講關鍵字（僅存於本機瀏覽器，絕不上傳）。",
+    "customPlaceholder": "珍珠奶茶 / 波霸 / 黑糖\n夜市撈金魚\nKTV 搶麥 / 唱歌",
+    "customSave": "儲存題庫",
+    "customSaved": "已儲存自訂題庫",
+    "customCleared": "已清除自訂題庫",
+    "howTitle": "玩法說明",
+    "howText": "將手機橫向貼在額頭、螢幕朝向提示者。往前點頭（螢幕朝下）判為答對，往後仰（螢幕朝上）判為跳過。車上顛簸或裝置無陀螺儀時，切換「觸控雙區」點右半答對、左半跳過。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "歪头有戏",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "directoryLink": "更多免费离线小工具",
+    "share": "分享",
+    "soundOn": "音效开启",
+    "soundOff": "音效静音",
+    "copied": "已复制",
+    "pickPack": "选择题库",
+    "packMix": "全部混搭",
+    "packFood": "日常食物夜市",
+    "packAnimals": "动物与动作",
+    "packMedia": "影视歌曲",
+    "packObjects": "生活物品",
+    "packWork": "职场校园",
+    "packIdioms": "成语俗谚",
+    "packCustom": "自定义题库",
+    "cardsUnit": "题",
+    "modeLabel": "演出模式",
+    "modeTalk": "一般讲词",
+    "modeMime": "比手画脚",
+    "modeSfx": "拟声词",
+    "modeTaboo": "方言・禁词",
+    "modeHintTalk": "口头描述，不可说出题目字",
+    "modeHintMime": "全程禁语，只能比手画脚",
+    "modeHintSfx": "只能发出音效或哼唱节奏",
+    "modeHintTaboo": "使用方言或避开下方禁词",
+    "durationLabel": "回合秒数",
+    "controlLabel": "操作方式",
+    "controlTilt": "体感倾角",
+    "controlTouch": "触控双区",
+    "enableMotion": "开启体感权限",
+    "sensorReady": "体感就绪 · 往前点头＝答对",
+    "sensorPending": "等待传感器信号…",
+    "sensorDenied": "未授权体感 · 已切为触控双区",
+    "sensorUnsupported": "无陀螺仪 · 已切为触控双区",
+    "touchReady": "点左半＝跳过 · 点右半＝答对",
+    "startRound": "开始游戏",
+    "emptyCustom": "请先在“？”贴上自定义题目",
+    "keyHint": "键盘：→ 答对 · ← 跳过 · Esc 结束",
+    "holdHint": "横拿手机贴额头，屏幕朝向提示者",
+    "touchHoldHint": "点右半边答对、点左半边跳过",
+    "rotateHint": "建议横拿手机，字体更大更好看",
+    "cancel": "取消",
+    "endRound": "结束",
+    "correct": "答对",
+    "skip": "跳过",
+    "tabooPrefix": "禁词：",
+    "sumTitle": "本回合结算",
+    "sumCorrect": "答对",
+    "sumSkipped": "跳过",
+    "sumTotal": "总题数",
+    "longestTitle": "全场卡最久的那一题",
+    "timelineTitle": "逐题耗时记录",
+    "noCardsPlayed": "本回合尚未作答。",
+    "playAgain": "再来一局",
+    "backSetup": "换个题库",
+    "shareRecap": "分享战绩",
+    "customTitle": "自定义题库",
+    "customDesc": "每行一题，可在“/”或“,”后加上禁讲关键词（仅存本机浏览器，绝不上传）。",
+    "customPlaceholder": "珍珠奶茶 / 波霸 / 黑糖\n夜市捞金鱼\nKTV 抢麦 / 唱歌",
+    "customSave": "保存题库",
+    "customSaved": "已保存自定义题库",
+    "customCleared": "已清除自定义题库",
+    "howTitle": "玩法说明",
+    "howText": "将手机横向贴在额头、屏幕朝向提示者。往前点头（屏幕朝下）判为答对，往后仰（屏幕朝上）判为跳过。颠簸或无陀螺仪时请使用“触控双区”。"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "おでこでジェスチャー",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "directoryLink": "その他の無料オフラインツール",
+    "share": "共有",
+    "soundOn": "音声オン",
+    "soundOff": "音声オフ",
+    "copied": "コピーしました",
+    "pickPack": "お題パック",
+    "packMix": "ミックス",
+    "packFood": "グルメ・屋台",
+    "packAnimals": "動物・動き",
+    "packMedia": "映画・音楽",
+    "packObjects": "日用品",
+    "packWork": "職場・学校",
+    "packIdioms": "慣用句",
+    "packCustom": "カスタム",
+    "cardsUnit": "問",
+    "modeLabel": "演出モード",
+    "modeTalk": "説明",
+    "modeMime": "ジェスチャー",
+    "modeSfx": "擬音のみ",
+    "modeTaboo": "NGワード",
+    "modeHintTalk": "言葉で説明（お題はNG）",
+    "modeHintMime": "声を出さずに表現",
+    "modeHintSfx": "効果音とリズムのみ",
+    "modeHintTaboo": "NGワードを避けて説明",
+    "durationLabel": "制限時間",
+    "controlLabel": "操作方法",
+    "controlTilt": "傾き操作",
+    "controlTouch": "タッチ2分割",
+    "enableMotion": "センサーを有効化",
+    "sensorReady": "準備完了 · 下に倒す=正解",
+    "sensorPending": "センサー待機中…",
+    "sensorDenied": "許可なし · タッチ操作を使用",
+    "sensorUnsupported": "非対応 · タッチ操作を使用",
+    "touchReady": "左=パス · 右=正解",
+    "startRound": "スタート",
+    "emptyCustom": "先に「?」でカスタムを追加",
+    "keyHint": "キー: → 正解 · ← パス · Esc 終了",
+    "holdHint": "横向きでおでこに当ててください",
+    "touchHoldHint": "右タップで正解、左でパス",
+    "rotateHint": "横向きにすると文字が大きく表示されます",
+    "cancel": "中止",
+    "endRound": "終了",
+    "correct": "正解",
+    "skip": "パス",
+    "tabooPrefix": "NG:",
+    "sumTitle": "結果",
+    "sumCorrect": "正解",
+    "sumSkipped": "パス",
+    "sumTotal": "合計",
+    "longestTitle": "一番時間がかかったお題",
+    "timelineTitle": "お題ごとの時間",
+    "noCardsPlayed": "まだ回答がありません。",
+    "playAgain": "もう一度",
+    "backSetup": "パック変更",
+    "shareRecap": "結果を共有",
+    "customTitle": "カスタムお題",
+    "customDesc": "1行に1題。「/」や「,」の後ろにNGワードを添えられます（端末内のみ保存）。",
+    "customPlaceholder": "タピオカ / ストロー / ミルク",
+    "customSave": "保存",
+    "customSaved": "保存しました",
+    "customCleared": "消去しました",
+    "howTitle": "遊び方",
+    "howText": "スマホを横向きにしておでこに当てます。前に倒すと正解、後ろに倒すとパス。タッチ2分割では右で正解、左でパスです。"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "이마 맞추기",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "directoryLink": "더 많은 무료 오프라인 도구",
+    "share": "공유",
+    "soundOn": "소리 켬",
+    "soundOff": "음소거",
+    "copied": "복사됨",
+    "pickPack": "단어 팩",
+    "packMix": "전체 섞기",
+    "packFood": "음식 · 야시장",
+    "packAnimals": "동물 · 동작",
+    "packMedia": "영화 · 노래",
+    "packObjects": "생활용품",
+    "packWork": "직장 · 학교",
+    "packIdioms": "속담 · 관용어",
+    "packCustom": "내 단어장",
+    "cardsUnit": "장",
+    "modeLabel": "진행 모드",
+    "modeTalk": "말로 설명",
+    "modeMime": "몸으로 말해요",
+    "modeSfx": "효과음만",
+    "modeTaboo": "금지어",
+    "modeHintTalk": "정답 없이 말로 설명",
+    "modeHintMime": "말없이 몸짓으로 표현",
+    "modeHintSfx": "효과음과 허밍만 사용",
+    "modeHintTaboo": "금지어를 피해 설명",
+    "durationLabel": "제한 시간",
+    "controlLabel": "조작 방식",
+    "controlTilt": "기울기",
+    "controlTouch": "터치 분할",
+    "enableMotion": "센서 허용",
+    "sensorReady": "준비됨 · 앞으로 숙이면 정답",
+    "sensorPending": "센서 대기 중…",
+    "sensorDenied": "거부됨 · 터치 모드 사용",
+    "sensorUnsupported": "센서 없음 · 터치 모드 사용",
+    "touchReady": "왼쪽=패스 · 오른쪽=정답",
+    "startRound": "시작",
+    "emptyCustom": "? 메뉴에서 단어를 추가하세요",
+    "keyHint": "키: → 정답 · ← 패스 · Esc 종료",
+    "holdHint": "휴대폰을 가로로 이마에 대세요",
+    "touchHoldHint": "오른쪽 정답, 왼쪽 패스",
+    "rotateHint": "가로 모드로 돌리면 글자가 커집니다",
+    "cancel": "취소",
+    "endRound": "종료",
+    "correct": "정답",
+    "skip": "패스",
+    "tabooPrefix": "금지어:",
+    "sumTitle": "라운드 결과",
+    "sumCorrect": "정답",
+    "sumSkipped": "패스",
+    "sumTotal": "전체",
+    "longestTitle": "가장 오래 걸린 문제",
+    "timelineTitle": "문제별 시간",
+    "noCardsPlayed": "플레이한 카드가 없습니다.",
+    "playAgain": "다시 하기",
+    "backSetup": "팩 바꾸기",
+    "shareRecap": "결과 공유",
+    "customTitle": "내 단어장",
+    "customDesc": "한 줄에 하나씩. '/'나 ',' 뒤에 금지어를 넣을 수 있습니다 (기기 내 저장).",
+    "customPlaceholder": "떡볶이 / 고추장 / 오뎅",
+    "customSave": "저장",
+    "customSaved": "저장됨",
+    "customCleared": "초기화됨",
+    "howTitle": "게임 방법",
+    "howText": "휴대폰을 가로로 이마에 대세요. 앞으로 숙이면 정답, 뒤로 젖히면 패스입니다. 터치 모드에서는 오른쪽이 정답, 왼쪽이 패스입니다."
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Adivina en la frente",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "directoryLink": "Más herramientas gratuitas sin conexión",
+    "share": "Compartir",
+    "soundOn": "Sonido activado",
+    "soundOff": "Silenciado",
+    "copied": "Copiado",
+    "pickPack": "Mazo",
+    "packMix": "Todo mezclado",
+    "packFood": "Comida",
+    "packAnimals": "Animales",
+    "packMedia": "Cine y música",
+    "packObjects": "Objetos",
+    "packWork": "Trabajo y clase",
+    "packIdioms": "Modismos",
+    "packCustom": "Propio",
+    "cardsUnit": "cartas",
+    "modeLabel": "Modo",
+    "modeTalk": "Describir",
+    "modeMime": "Mímica",
+    "modeSfx": "Solo sonidos",
+    "modeTaboo": "Tabú",
+    "modeHintTalk": "Describe sin decir la palabra",
+    "modeHintMime": "Sin hablar, solo gestos",
+    "modeHintSfx": "Solo efectos y tarareo",
+    "modeHintTaboo": "Evita las palabras prohibidas",
+    "durationLabel": "Tiempo",
+    "controlLabel": "Controles",
+    "controlTilt": "Inclinación",
+    "controlTouch": "Táctil doble",
+    "enableMotion": "Activar sensor",
+    "sensorReady": "Listo · Inclinar abajo = Acierto",
+    "sensorPending": "Esperando sensor…",
+    "sensorDenied": "Denegado · Modo táctil",
+    "sensorUnsupported": "Sin giroscopio · Modo táctil",
+    "touchReady": "Izq. = Pasar · Der. = Acierto",
+    "startRound": "Empezar",
+    "emptyCustom": "Añade palabras en ?",
+    "keyHint": "Teclas: → Acierto · ← Pasar · Esc Fin",
+    "holdHint": "Sostén el móvil en la frente en horizontal",
+    "touchHoldHint": "Derecha: Acierto · Izquierda: Pasar",
+    "rotateHint": "Gira el móvil para ver texto más grande",
+    "cancel": "Cancelar",
+    "endRound": "Fin",
+    "correct": "Acierto",
+    "skip": "Pasar",
+    "tabooPrefix": "No digas:",
+    "sumTitle": "Resumen",
+    "sumCorrect": "Aciertos",
+    "sumSkipped": "Pasadas",
+    "sumTotal": "Total",
+    "longestTitle": "Carta más larga",
+    "timelineTitle": "Tiempos",
+    "noCardsPlayed": "Sin cartas en esta ronda.",
+    "playAgain": "Jugar otra vez",
+    "backSetup": "Cambiar mazo",
+    "shareRecap": "Compartir resultado",
+    "customTitle": "Mazo propio",
+    "customDesc": "Una palabra por línea; palabras tabú tras “/” o “,” (solo local).",
+    "customPlaceholder": "Tacos / Salsa / Limón",
+    "customSave": "Guardar",
+    "customSaved": "Guardado",
+    "customCleared": "Borrado",
+    "howTitle": "Cómo jugar",
+    "howText": "Pon el teléfono en horizontal en la frente. Inclina hacia delante para acertar y hacia atrás para pasar. Usa Táctil doble si no hay giroscopio."
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Adivinhe na Testa",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "directoryLink": "Mais ferramentas offline gratuitas",
+    "share": "Compartilhar",
+    "soundOn": "Som ligado",
+    "soundOff": "Mudo",
+    "copied": "Copiado",
+    "pickPack": "Baralho",
+    "packMix": "Tudo misturado",
+    "packFood": "Comidas",
+    "packAnimals": "Animais",
+    "packMedia": "Filmes e música",
+    "packObjects": "Objetos",
+    "packWork": "Trabalho e escola",
+    "packIdioms": "Expressões",
+    "packCustom": "Meu baralho",
+    "cardsUnit": "cartas",
+    "modeLabel": "Modo",
+    "modeTalk": "Descrever",
+    "modeMime": "Mímica",
+    "modeSfx": "Só sons",
+    "modeTaboo": "Tabu",
+    "modeHintTalk": "Descreva sem falar a palavra",
+    "modeHintMime": "Sem falar, só gestos",
+    "modeHintSfx": "Só sons e ritmo",
+    "modeHintTaboo": "Evite as palavras proibidas",
+    "durationLabel": "Duração",
+    "controlLabel": "Controles",
+    "controlTilt": "Inclinar",
+    "controlTouch": "Toque duplo",
+    "enableMotion": "Ativar sensor",
+    "sensorReady": "Pronto · Baixo = Acerto",
+    "sensorPending": "Aguardando sensor…",
+    "sensorDenied": "Bloqueado · Modo toque",
+    "sensorUnsupported": "Sem giroscópio · Modo toque",
+    "touchReady": "Esq. = Pular · Dir. = Acerto",
+    "startRound": "Iniciar",
+    "emptyCustom": "Adicione palavras em ?",
+    "keyHint": "Teclas: → Acerto · ← Pular · Esc Fim",
+    "holdHint": "Segure na horizontal na testa",
+    "touchHoldHint": "Direita: Acerto · Esquerda: Pular",
+    "rotateHint": "Gire para letras maiores",
+    "cancel": "Cancelar",
+    "endRound": "Fim",
+    "correct": "Acerto",
+    "skip": "Pular",
+    "tabooPrefix": "Proibido:",
+    "sumTitle": "Resultado",
+    "sumCorrect": "Acertos",
+    "sumSkipped": "Puladas",
+    "sumTotal": "Total",
+    "longestTitle": "Carta mais demorada",
+    "timelineTitle": "Linha do tempo",
+    "noCardsPlayed": "Nenhuma carta nesta rodada.",
+    "playAgain": "Jogar de novo",
+    "backSetup": "Trocar baralho",
+    "shareRecap": "Compartilhar",
+    "customTitle": "Baralho próprio",
+    "customDesc": "Uma por linha; proibições após “/” ou “,” (apenas local).",
+    "customPlaceholder": "Coxinha / Frango / Massa",
+    "customSave": "Salvar",
+    "customSaved": "Salvo",
+    "customCleared": "Limpo",
+    "howTitle": "Como jogar",
+    "howText": "Segure o celular na testa na horizontal. Incline para baixo para acertar e para cima para pular."
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Devine sur le front",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "directoryLink": "Plus d’outils hors ligne gratuits",
+    "share": "Partager",
+    "soundOn": "Son activé",
+    "soundOff": "Muet",
+    "copied": "Copié",
+    "pickPack": "Paquet",
+    "packMix": "Tout mélangé",
+    "packFood": "Cuisine",
+    "packAnimals": "Animaux",
+    "packMedia": "Films et musique",
+    "packObjects": "Objets",
+    "packWork": "Travail et école",
+    "packIdioms": "Expressions",
+    "packCustom": "Personnalisé",
+    "cardsUnit": "cartes",
+    "modeLabel": "Mode",
+    "modeTalk": "Décrire",
+    "modeMime": "Mime",
+    "modeSfx": "Sons seuls",
+    "modeTaboo": "Tabou",
+    "modeHintTalk": "Décrire sans dire le mot",
+    "modeHintMime": "Sans parler, mimer",
+    "modeHintSfx": "Bruitages et rythme seuls",
+    "modeHintTaboo": "Éviter les mots interdits",
+    "durationLabel": "Durée",
+    "controlLabel": "Contrôles",
+    "controlTilt": "Inclinaison",
+    "controlTouch": "Tactile",
+    "enableMotion": "Activer capteur",
+    "sensorReady": "Prêt · Vers le bas = Trouvé",
+    "sensorPending": "En attente du capteur…",
+    "sensorDenied": "Refusé · Mode tactile",
+    "sensorUnsupported": "Sans gyroscope · Mode tactile",
+    "touchReady": "Gauche = Passer · Droite = Trouvé",
+    "startRound": "Démarrer",
+    "emptyCustom": "Ajoutez des mots dans ?",
+    "keyHint": "Touches : → Trouvé · ← Passer · Esc Fin",
+    "holdHint": "Tenez le téléphone à l’horizontale sur le front",
+    "touchHoldHint": "Droite : Trouvé · Gauche : Passer",
+    "rotateHint": "Tournez pour un texte plus grand",
+    "cancel": "Annuler",
+    "endRound": "Fin",
+    "correct": "Trouvé",
+    "skip": "Passer",
+    "tabooPrefix": "Interdit :",
+    "sumTitle": "Bilan",
+    "sumCorrect": "Trouvés",
+    "sumSkipped": "Passés",
+    "sumTotal": "Total",
+    "longestTitle": "Carte la plus longue",
+    "timelineTitle": "Historique",
+    "noCardsPlayed": "Aucune carte jouée.",
+    "playAgain": "Rejouer",
+    "backSetup": "Autre paquet",
+    "shareRecap": "Partager",
+    "customTitle": "Paquet perso",
+    "customDesc": "Un mot par ligne ; tabous après « / » ou « , » (local uniquement).",
+    "customPlaceholder": "Croissant / Beurre / Matin",
+    "customSave": "Enregistrer",
+    "customSaved": "Enregistré",
+    "customCleared": "Effacé",
+    "howTitle": "Règles",
+    "howText": "Tenez le téléphone sur le front à l’horizontale. Penchez vers le bas pour valider, vers le haut pour passer."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Stirnraten",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "directoryLink": "Weitere kostenlose Offline-Tools",
+    "share": "Teilen",
+    "soundOn": "Ton an",
+    "soundOff": "Ton aus",
+    "copied": "Kopiert",
+    "pickPack": "Kartenstapel",
+    "packMix": "Gemischt",
+    "packFood": "Essen & Markt",
+    "packAnimals": "Tiere",
+    "packMedia": "Film & Musik",
+    "packObjects": "Alltagsdinge",
+    "packWork": "Arbeit & Schule",
+    "packIdioms": "Redewendungen",
+    "packCustom": "Eigenes Deck",
+    "cardsUnit": "Karten",
+    "modeLabel": "Spielmodus",
+    "modeTalk": "Erklären",
+    "modeMime": "Pantomime",
+    "modeSfx": "Nur Geräusche",
+    "modeTaboo": "Tabu",
+    "modeHintTalk": "Beschreiben ohne das Wort",
+    "modeHintMime": "Nur Gesten, kein Ton",
+    "modeHintSfx": "Nur Geräusche & Summen",
+    "modeHintTaboo": "Tabuwörter vermeiden",
+    "durationLabel": "Rundendauer",
+    "controlLabel": "Steuerung",
+    "controlTilt": "Neigung",
+    "controlTouch": "Zwei-Zonen",
+    "enableMotion": "Sensor aktivieren",
+    "sensorReady": "Bereit · Runter = Richtig",
+    "sensorPending": "Warte auf Sensor…",
+    "sensorDenied": "Abgelehnt · Touch-Modus",
+    "sensorUnsupported": "Kein Sensor · Touch-Modus",
+    "touchReady": "Links = Weiter · Rechts = Richtig",
+    "startRound": "Starten",
+    "emptyCustom": "Erst in ? Wörter anlegen",
+    "keyHint": "Tasten: → Richtig · ← Weiter · Esc Ende",
+    "holdHint": "Quer an die Stirn halten",
+    "touchHoldHint": "Rechts: Richtig · Links: Weiter",
+    "rotateHint": "Für größere Schrift quer drehen",
+    "cancel": "Abbruch",
+    "endRound": "Ende",
+    "correct": "Richtig",
+    "skip": "Weiter",
+    "tabooPrefix": "Tabu:",
+    "sumTitle": "Auswertung",
+    "sumCorrect": "Richtig",
+    "sumSkipped": "Weiter",
+    "sumTotal": "Gesamt",
+    "longestTitle": "Längste Karte der Runde",
+    "timelineTitle": "Zeitverlauf",
+    "noCardsPlayed": "Keine Karten gespielt.",
+    "playAgain": "Nochmal",
+    "backSetup": "Stapel ändern",
+    "shareRecap": "Ergebnis teilen",
+    "customTitle": "Eigenes Deck",
+    "customDesc": "Ein Wort pro Zeile; Tabus nach „/“ oder „,“ (nur lokal gespeichert).",
+    "customPlaceholder": "Brezel / Salz / Ofen",
+    "customSave": "Speichern",
+    "customSaved": "Gespeichert",
+    "customCleared": "Gelöscht",
+    "howTitle": "Anleitung",
+    "howText": "Handy quer an die Stirn halten. Nach vorn nicken für Richtig, nach hinten für Weiter."
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Indovina sulla fronte",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "directoryLink": "Altri strumenti offline gratuiti",
+    "share": "Condividi",
+    "soundOn": "Audio attivo",
+    "soundOff": "Muto",
+    "copied": "Copiato",
+    "pickPack": "Mazzo",
+    "packMix": "Misto",
+    "packFood": "Cibo",
+    "packAnimals": "Animali",
+    "packMedia": "Film e musica",
+    "packObjects": "Oggetti",
+    "packWork": "Lavoro e scuola",
+    "packIdioms": "Modi di dire",
+    "packCustom": "Personale",
+    "cardsUnit": "carte",
+    "modeLabel": "Modalità",
+    "modeTalk": "Descrivi",
+    "modeMime": "Mimo",
+    "modeSfx": "Solo suoni",
+    "modeTaboo": "Tabù",
+    "modeHintTalk": "Descrivi senza dire la parola",
+    "modeHintMime": "Solo gesti, silenzio",
+    "modeHintSfx": "Solo versi e ritmo",
+    "modeHintTaboo": "Evita le parole vietate",
+    "durationLabel": "Durata",
+    "controlLabel": "Controlli",
+    "controlTilt": "Inclinazione",
+    "controlTouch": "Doppio tocco",
+    "enableMotion": "Attiva sensore",
+    "sensorReady": "Pronto · Giù = Giusto",
+    "sensorPending": "Attesa sensore…",
+    "sensorDenied": "Negato · Modalità tocco",
+    "sensorUnsupported": "Nessun sensore · Tocco",
+    "touchReady": "Sinistra = Salta · Destra = Giusto",
+    "startRound": "Inizia",
+    "emptyCustom": "Aggiungi parole in ?",
+    "keyHint": "Tasti: → Giusto · ← Salta · Esc Fine",
+    "holdHint": "Tieni il telefono sulla fronte in orizzontale",
+    "touchHoldHint": "Destra: Giusto · Sinistra: Salta",
+    "rotateHint": "Ruota per testo più grande",
+    "cancel": "Annulla",
+    "endRound": "Fine",
+    "correct": "Giusto",
+    "skip": "Salta",
+    "tabooPrefix": "Vietato:",
+    "sumTitle": "Riepilogo",
+    "sumCorrect": "Giuste",
+    "sumSkipped": "Saltate",
+    "sumTotal": "Totale",
+    "longestTitle": "Carta più lunga",
+    "timelineTitle": "Cronologia",
+    "noCardsPlayed": "Nessuna carta giocata.",
+    "playAgain": "Gioca ancora",
+    "backSetup": "Cambia mazzo",
+    "shareRecap": "Condividi",
+    "customTitle": "Mazzo personale",
+    "customDesc": "Una parola per riga; tabù dopo “/” o “,” (solo locale).",
+    "customPlaceholder": "Pizza / Basilico / Forno",
+    "customSave": "Salva",
+    "customSaved": "Salvato",
+    "customCleared": "Azzerato",
+    "howTitle": "Come giocare",
+    "howText": "Tieni il telefono orizzontale sulla fronte. Inclina avanti per giusto, indietro per saltare."
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Угадай со лба",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "directoryLink": "Другие бесплатные офлайн-инструменты",
+    "share": "Поделиться",
+    "soundOn": "Звук вкл",
+    "soundOff": "Без звука",
+    "copied": "Скопировано",
+    "pickPack": "Набор слов",
+    "packMix": "Всё вместе",
+    "packFood": "Еда",
+    "packAnimals": "Животные",
+    "packMedia": "Кино и музыка",
+    "packObjects": "Предметы",
+    "packWork": "Работа и учёба",
+    "packIdioms": "Идиомы",
+    "packCustom": "Свой набор",
+    "cardsUnit": "карт",
+    "modeLabel": "Режим",
+    "modeTalk": "Объясни",
+    "modeMime": "Жесты",
+    "modeSfx": "Только звуки",
+    "modeTaboo": "Табу",
+    "modeHintTalk": "Объясняй без самого слова",
+    "modeHintMime": "Без слов, только мимика",
+    "modeHintSfx": "Только звуки и ритм",
+    "modeHintTaboo": "Без запретных слов",
+    "durationLabel": "Время",
+    "controlLabel": "Управление",
+    "controlTilt": "Наклон",
+    "controlTouch": "Касание",
+    "enableMotion": "Дать доступ",
+    "sensorReady": "Готово · Вниз = Верно",
+    "sensorPending": "Ожидание датчика…",
+    "sensorDenied": "Нет доступа · Касание",
+    "sensorUnsupported": "Нет гироскопа · Касание",
+    "touchReady": "Слева = Пропуск · Справа = Верно",
+    "startRound": "Начать",
+    "emptyCustom": "Добавьте слова в ?",
+    "keyHint": "Клавиши: → Верно · ← Пропуск · Esc Стоп",
+    "holdHint": "Держите телефон горизонтально у лба",
+    "touchHoldHint": "Справа: Верно · Слева: Пропуск",
+    "rotateHint": "Поверните для крупного шрифта",
+    "cancel": "Отмена",
+    "endRound": "Стоп",
+    "correct": "Верно",
+    "skip": "Пропуск",
+    "tabooPrefix": "Нельзя:",
+    "sumTitle": "Итоги",
+    "sumCorrect": "Верно",
+    "sumSkipped": "Пропуск",
+    "sumTotal": "Всего",
+    "longestTitle": "Самая долгая карта",
+    "timelineTitle": "Время по картам",
+    "noCardsPlayed": "Карт не сыграно.",
+    "playAgain": "Ещё раз",
+    "backSetup": "Другой набор",
+    "shareRecap": "Поделиться",
+    "customTitle": "Свой набор",
+    "customDesc": "По слову в строке; запретные слова через «/» или «,» (локально).",
+    "customPlaceholder": "Борщ / Свёкла / Суп",
+    "customSave": "Сохранить",
+    "customSaved": "Сохранено",
+    "customCleared": "Очищено",
+    "howTitle": "Как играть",
+    "howText": "Держите телефон горизонтально у лба. Наклон вперёд — верно, назад — пропуск."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Alnında Bil",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "directoryLink": "Daha fazla ücretsiz çevrimdışı araç",
+    "share": "Paylaş",
+    "soundOn": "Ses açık",
+    "soundOff": "Sessiz",
+    "copied": "Kopyalandı",
+    "pickPack": "Deste",
+    "packMix": "Karışık",
+    "packFood": "Yemek",
+    "packAnimals": "Hayvanlar",
+    "packMedia": "Film ve müzik",
+    "packObjects": "Eşyalar",
+    "packWork": "İş ve okul",
+    "packIdioms": "Deyimler",
+    "packCustom": "Özel deste",
+    "cardsUnit": "kart",
+    "modeLabel": "Mod",
+    "modeTalk": "Anlat",
+    "modeMime": "Sessiz",
+    "modeSfx": "Sadece ses",
+    "modeTaboo": "Yasaklı",
+    "modeHintTalk": "Kelimeyi söylemeden anlat",
+    "modeHintMime": "Konuşmadan hareketle anlat",
+    "modeHintSfx": "Sadece ses efekti",
+    "modeHintTaboo": "Yasaklı kelimeleri kullanma",
+    "durationLabel": "Süre",
+    "controlLabel": "Kontrol",
+    "controlTilt": "Eğim",
+    "controlTouch": "Dokunmatik",
+    "enableMotion": "Sensörü aç",
+    "sensorReady": "Hazır · Öne eğ = Doğru",
+    "sensorPending": "Sensör bekleniyor…",
+    "sensorDenied": "Reddedildi · Dokunmatik",
+    "sensorUnsupported": "Sensör yok · Dokunmatik",
+    "touchReady": "Sol = Pas · Sağ = Doğru",
+    "startRound": "Başla",
+    "emptyCustom": "? içinden kelime ekleyin",
+    "keyHint": "Tuş: → Doğru · ← Pas · Esc Bitir",
+    "holdHint": "Telefonu yatay olarak alnınıza tutun",
+    "touchHoldHint": "Sağ: Doğru · Sol: Pas",
+    "rotateHint": "Büyük yazı için yatay çevirin",
+    "cancel": "İptal",
+    "endRound": "Bitir",
+    "correct": "Doğru",
+    "skip": "Pas",
+    "tabooPrefix": "Yasak:",
+    "sumTitle": "Sonuç",
+    "sumCorrect": "Doğru",
+    "sumSkipped": "Pas",
+    "sumTotal": "Toplam",
+    "longestTitle": "En uzun kart",
+    "timelineTitle": "Süreler",
+    "noCardsPlayed": "Kart oynanmadı.",
+    "playAgain": "Tekrar oyna",
+    "backSetup": "Deste seç",
+    "shareRecap": "Paylaş",
+    "customTitle": "Özel deste",
+    "customDesc": "Her satıra bir kelime; yasaklılar “/” veya “,” sonrası (yerel).",
+    "customPlaceholder": "Simit / Susam / Çay",
+    "customSave": "Kaydet",
+    "customSaved": "Kaydedildi",
+    "customCleared": "Temizlendi",
+    "howTitle": "Nasıl oynanır",
+    "howText": "Telefonu yatay alnınıza tutun. Öne eğmek doğru, arkaya eğmek pas sayılır."
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "خمّن على الجبهة",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "directoryLink": "المزيد من الأدوات المجانية دون اتصال",
+    "share": "مشاركة",
+    "soundOn": "الصوت مفعّل",
+    "soundOff": "مكتوم",
+    "copied": "تم النسخ",
+    "pickPack": "مجموعة الكلمات",
+    "packMix": "مختلط",
+    "packFood": "طعام",
+    "packAnimals": "حيوانات",
+    "packMedia": "أفلام وموسيقى",
+    "packObjects": "أغراض يومية",
+    "packWork": "العمل والدراسة",
+    "packIdioms": "تعابير",
+    "packCustom": "مخصص",
+    "cardsUnit": "بطاقة",
+    "modeLabel": "الوضع",
+    "modeTalk": "وصف",
+    "modeMime": "تمثيل صامت",
+    "modeSfx": "أصوات فقط",
+    "modeTaboo": "ممنوعات",
+    "modeHintTalk": "صف الكلمة دون نطقها",
+    "modeHintMime": "دون كلام، بالإشارة فقط",
+    "modeHintSfx": "أصوات وإيقاع فقط",
+    "modeHintTaboo": "تجنّب الكلمات المحظورة",
+    "durationLabel": "المدة",
+    "controlLabel": "التحكم",
+    "controlTilt": "الإمالة",
+    "controlTouch": "لمس منطقتين",
+    "enableMotion": "تفعيل الحساس",
+    "sensorReady": "جاهز · للأسفل = صحيح",
+    "sensorPending": "انتظار الحساس…",
+    "sensorDenied": "مرفوض · وضع اللمس",
+    "sensorUnsupported": "لا يوجد جيروسكوب · اللمس",
+    "touchReady": "يسار = تخطي · يمين = صحيح",
+    "startRound": "ابدأ",
+    "emptyCustom": "أضف كلمات من قائمة ?",
+    "keyHint": "المفاتيح: → صحيح · ← تخطي · Esc إنهاء",
+    "holdHint": "ضع الهاتف أفقيًا على جبهتك",
+    "touchHoldHint": "يمين: صحيح · يسار: تخطي",
+    "rotateHint": "أدر الهاتف لخط أكبر",
+    "cancel": "إلغاء",
+    "endRound": "إنهاء",
+    "correct": "صحيح",
+    "skip": "تخطي",
+    "tabooPrefix": "ممنوع:",
+    "sumTitle": "النتيجة",
+    "sumCorrect": "صحيح",
+    "sumSkipped": "تخطي",
+    "sumTotal": "الإجمالي",
+    "longestTitle": "أطول بطاقة",
+    "timelineTitle": "الأزمنة",
+    "noCardsPlayed": "لا توجد بطاقات.",
+    "playAgain": "إعادة اللعب",
+    "backSetup": "تغيير المجموعة",
+    "shareRecap": "مشاركة",
+    "customTitle": "مجموعة مخصصة",
+    "customDesc": "كلمة في كل سطر؛ الممنوعات بعد «/» أو «,» (محلي فقط).",
+    "customPlaceholder": "فلافل / حمص / خبز",
+    "customSave": "حفظ",
+    "customSaved": "تم الحفظ",
+    "customCleared": "تم المسح",
+    "howTitle": "طريقة اللعب",
+    "howText": "ضع الهاتف أفقيًا على جبهتك. أمل للأمام للإجابة الصحيحة وللخلف للتخطي."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "माथे पर बुझो",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "directoryLink": "और मुफ़्त ऑफ़लाइन टूल",
+    "share": "शेयर करें",
+    "soundOn": "ध्वनि चालू",
+    "soundOff": "म्यूट",
+    "copied": "कॉपी हुआ",
+    "pickPack": "शब्द पैक",
+    "packMix": "मिक्स",
+    "packFood": "खाना",
+    "packAnimals": "जानवर",
+    "packMedia": "फ़िल्म व संगीत",
+    "packObjects": "वस्तुएँ",
+    "packWork": "काम व स्कूल",
+    "packIdioms": "मुहावरे",
+    "packCustom": "कस्टम",
+    "cardsUnit": "कार्ड",
+    "modeLabel": "मोड",
+    "modeTalk": "समझाएँ",
+    "modeMime": "अभिनय",
+    "modeSfx": "सिर्फ़ आवाज़",
+    "modeTaboo": "वर्जित शब्द",
+    "modeHintTalk": "शब्द बोले बिना बताएँ",
+    "modeHintMime": "बिना बोले इशारे करें",
+    "modeHintSfx": "सिर्फ़ ध्वनि और लय",
+    "modeHintTaboo": "वर्जित शब्द न बोलें",
+    "durationLabel": "समय",
+    "controlLabel": "नियंत्रण",
+    "controlTilt": "झुकाव",
+    "controlTouch": "टच ज़ोन",
+    "enableMotion": "सेंसर चालू करें",
+    "sensorReady": "तैयार · नीचे = सही",
+    "sensorPending": "सेंसर प्रतीक्षा…",
+    "sensorDenied": "अनुमति नहीं · टच मोड",
+    "sensorUnsupported": "सेंसर नहीं · टच मोड",
+    "touchReady": "बाएँ = छोड़ें · दाएँ = सही",
+    "startRound": "शुरू करें",
+    "emptyCustom": "पहले ? में शब्द जोड़ें",
+    "keyHint": "कुंजी: → सही · ← छोड़ें · Esc बंद",
+    "holdHint": "फ़ोन आड़ा माथे पर रखें",
+    "touchHoldHint": "दाएँ: सही · बाएँ: छोड़ें",
+    "rotateHint": "बड़े अक्षरों के लिए फ़ोन घुमाएँ",
+    "cancel": "रद्द",
+    "endRound": "समाप्त",
+    "correct": "सही",
+    "skip": "छोड़ें",
+    "tabooPrefix": "मना:",
+    "sumTitle": "परिणाम",
+    "sumCorrect": "सही",
+    "sumSkipped": "छोड़े",
+    "sumTotal": "कुल",
+    "longestTitle": "सबसे ज़्यादा समय वाला शब्द",
+    "timelineTitle": "समय सूची",
+    "noCardsPlayed": "कोई कार्ड नहीं।",
+    "playAgain": "फिर खेलें",
+    "backSetup": "पैक बदलें",
+    "shareRecap": "शेयर करें",
+    "customTitle": "कस्टम पैक",
+    "customDesc": "हर पंक्ति में एक शब्द; वर्जित शब्द '/' या ',' के बाद (केवल लोकल)।",
+    "customPlaceholder": "समोसा / आलू / चटनी",
+    "customSave": "सहेजें",
+    "customSaved": "सहेजा गया",
+    "customCleared": "हटाया गया",
+    "howTitle": "कैसे खेलें",
+    "howText": "फ़ोन को आड़ा माथे पर रखें। आगे झुकें = सही, पीछे = छोड़ें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "কপালে অনুমান",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "directoryLink": "আরও বিনামূল্যের অফলাইন টুল",
+    "share": "শেয়ার",
+    "soundOn": "শব্দ চালু",
+    "soundOff": "নীরব",
+    "copied": "কপি হয়েছে",
+    "pickPack": "প্যাক",
+    "packMix": "মিশ্র",
+    "packFood": "খাবার",
+    "packAnimals": "প্রাণী",
+    "packMedia": "সিনেমা ও গান",
+    "packObjects": "বস্তু",
+    "packWork": "কাজ ও স্কুল",
+    "packIdioms": "বাগধারা",
+    "packCustom": "কাস্টম",
+    "cardsUnit": "কার্ড",
+    "modeLabel": "মোড",
+    "modeTalk": "ব্যাখ্যা",
+    "modeMime": "অভিনয়",
+    "modeSfx": "শুধু শব্দ",
+    "modeTaboo": "নিষিদ্ধ শব্দ",
+    "modeHintTalk": "শব্দটি না বলে বোঝান",
+    "modeHintMime": "নীরবে ইশারায় বোঝান",
+    "modeHintSfx": "শুধু শব্দ ও ছন্দ",
+    "modeHintTaboo": "নিষিদ্ধ শব্দ এড়িয়ে যান",
+    "durationLabel": "সময়",
+    "controlLabel": "নিয়ন্ত্রণ",
+    "controlTilt": "কাত করা",
+    "controlTouch": "টাচ জোন",
+    "enableMotion": "সেন্সর চালু করুন",
+    "sensorReady": "প্রস্তুত · নিচে = সঠিক",
+    "sensorPending": "সেন্সর অপেক্ষায়…",
+    "sensorDenied": "অনুমতি নেই · টাচ",
+    "sensorUnsupported": "সেন্সর নেই · টাচ",
+    "touchReady": "বাম = স্কিপ · ডান = সঠিক",
+    "startRound": "শুরু",
+    "emptyCustom": "? থেকে শব্দ যোগ করুন",
+    "keyHint": "কী: → সঠিক · ← স্কিপ · Esc শেষ",
+    "holdHint": "ফোন আড়াআড়ি কপালে ধরুন",
+    "touchHoldHint": "ডান: সঠিক · বাম: স্কিপ",
+    "rotateHint": "বড় লেখার জন্য ঘোরান",
+    "cancel": "বাতিল",
+    "endRound": "শেষ",
+    "correct": "সঠিক",
+    "skip": "স্কিপ",
+    "tabooPrefix": "নিষিদ্ধ:",
+    "sumTitle": "ফলাফল",
+    "sumCorrect": "সঠিক",
+    "sumSkipped": "স্কিপ",
+    "sumTotal": "মোট",
+    "longestTitle": "সবচেয়ে দীর্ঘ কার্ড",
+    "timelineTitle": "সময় তালিকা",
+    "noCardsPlayed": "কোনো কার্ড খেলা হয়নি।",
+    "playAgain": "আবার খেলুন",
+    "backSetup": "প্যাক বদল",
+    "shareRecap": "শেয়ার করুন",
+    "customTitle": "কাস্টম প্যাক",
+    "customDesc": "প্রতি লাইনে একটি শব্দ; নিষিদ্ধ শব্দ '/' বা ',' এর পরে (শুধু লোকাল)।",
+    "customPlaceholder": "ফুচকা / টক / আলু",
+    "customSave": "সংরক্ষণ",
+    "customSaved": "সংরক্ষিত",
+    "customCleared": "মুছে ফেলা হয়েছে",
+    "howTitle": "খেলার নিয়ম",
+    "howText": "ফোন আড়াআড়ি কপালে ধরুন। সামনে ঝুঁকলে সঠিক, পেছনে স্কিপ।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Tebak di Dahi",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "directoryLink": "Lebih banyak alat offline gratis",
+    "share": "Bagikan",
+    "soundOn": "Suara aktif",
+    "soundOff": "Bisu",
+    "copied": "Disalin",
+    "pickPack": "Paket Kata",
+    "packMix": "Campur",
+    "packFood": "Makanan",
+    "packAnimals": "Hewan",
+    "packMedia": "Film & Lagu",
+    "packObjects": "Benda",
+    "packWork": "Kerja & Sekolah",
+    "packIdioms": "Peribahasa",
+    "packCustom": "Kustom",
+    "cardsUnit": "kartu",
+    "modeLabel": "Mode",
+    "modeTalk": "Jelaskan",
+    "modeMime": "Pantomim",
+    "modeSfx": "Suara saja",
+    "modeTaboo": "Tabu",
+    "modeHintTalk": "Jelaskan tanpa sebut kata",
+    "modeHintMime": "Tanpa bicara, hanya gerak",
+    "modeHintSfx": "Hanya efek suara",
+    "modeHintTaboo": "Hindari kata terlarang",
+    "durationLabel": "Durasi",
+    "controlLabel": "Kontrol",
+    "controlTilt": "Miringkan",
+    "controlTouch": "Sentuh",
+    "enableMotion": "Aktifkan sensor",
+    "sensorReady": "Siap · Tunduk = Benar",
+    "sensorPending": "Menunggu sensor…",
+    "sensorDenied": "Ditolak · Mode sentuh",
+    "sensorUnsupported": "Tanpa sensor · Sentuh",
+    "touchReady": "Kiri = Lewati · Kanan = Benar",
+    "startRound": "Mulai",
+    "emptyCustom": "Tambah kata di ?",
+    "keyHint": "Tombol: → Benar · ← Lewati · Esc Selesai",
+    "holdHint": "Pegang mendatar di dahi",
+    "touchHoldHint": "Kanan: Benar · Kiri: Lewati",
+    "rotateHint": "Putar untuk huruf lebih besar",
+    "cancel": "Batal",
+    "endRound": "Selesai",
+    "correct": "Benar",
+    "skip": "Lewati",
+    "tabooPrefix": "Larang:",
+    "sumTitle": "Hasil",
+    "sumCorrect": "Benar",
+    "sumSkipped": "Lewati",
+    "sumTotal": "Total",
+    "longestTitle": "Kartu terlama",
+    "timelineTitle": "Waktu",
+    "noCardsPlayed": "Belum ada kartu.",
+    "playAgain": "Main lagi",
+    "backSetup": "Ganti paket",
+    "shareRecap": "Bagikan",
+    "customTitle": "Paket kustom",
+    "customDesc": "Satu kata per baris; kata tabu setelah '/' atau ',' (lokal saja).",
+    "customPlaceholder": "Bakso / Kuah / Mie",
+    "customSave": "Simpan",
+    "customSaved": "Tersimpan",
+    "customCleared": "Dihapus",
+    "howTitle": "Cara main",
+    "howText": "Letakkan ponsel mendatar di dahi. Miring ke depan = benar, ke belakang = lewati."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Đoán chữ trên trán",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "directoryLink": "Thêm công cụ ngoại tuyến miễn phí",
+    "share": "Chia sẻ",
+    "soundOn": "Bật âm",
+    "soundOff": "Tắt âm",
+    "copied": "Đã chép",
+    "pickPack": "Bộ từ",
+    "packMix": "Trộn tất cả",
+    "packFood": "Ẩm thực",
+    "packAnimals": "Động vật",
+    "packMedia": "Phim & Nhạc",
+    "packObjects": "Đồ vật",
+    "packWork": "Công việc & Trường",
+    "packIdioms": "Thành ngữ",
+    "packCustom": "Tự chọn",
+    "cardsUnit": "từ",
+    "modeLabel": "Chế độ",
+    "modeTalk": "Diễn tả",
+    "modeMime": "Cử chỉ",
+    "modeSfx": "Âm thanh",
+    "modeTaboo": "Từ cấm",
+    "modeHintTalk": "Gợi ý không nói từ đó",
+    "modeHintMime": "Im lặng, chỉ dùng động tác",
+    "modeHintSfx": "Chỉ dùng tiếng động",
+    "modeHintTaboo": "Tránh các từ bị cấm",
+    "durationLabel": "Thời gian",
+    "controlLabel": "Điều khiển",
+    "controlTilt": "Nghiêng",
+    "controlTouch": "Chạm đôi",
+    "enableMotion": "Bật cảm biến",
+    "sensorReady": "Sẵn sàng · Cúi = Đúng",
+    "sensorPending": "Đang chờ cảm biến…",
+    "sensorDenied": "Từ chối · Chế độ chạm",
+    "sensorUnsupported": "Không cảm biến · Chạm",
+    "touchReady": "Trái = Bỏ qua · Phải = Đúng",
+    "startRound": "Bắt đầu",
+    "emptyCustom": "Thêm từ trong ?",
+    "keyHint": "Phím: → Đúng · ← Bỏ qua · Esc Kết thúc",
+    "holdHint": "Giữ ngang trên trán",
+    "touchHoldHint": "Phải: Đúng · Trái: Bỏ qua",
+    "rotateHint": "Xoay ngang để chữ to hơn",
+    "cancel": "Hủy",
+    "endRound": "Kết thúc",
+    "correct": "Đúng",
+    "skip": "Bỏ qua",
+    "tabooPrefix": "Cấm:",
+    "sumTitle": "Kết quả",
+    "sumCorrect": "Đúng",
+    "sumSkipped": "Bỏ qua",
+    "sumTotal": "Tổng",
+    "longestTitle": "Từ lâu nhất",
+    "timelineTitle": "Thời gian",
+    "noCardsPlayed": "Chưa chơi từ nào.",
+    "playAgain": "Chơi lại",
+    "backSetup": "Đổi bộ từ",
+    "shareRecap": "Chia sẻ",
+    "customTitle": "Bộ từ riêng",
+    "customDesc": "Mỗi dòng một từ; từ cấm sau '/' hoặc ',' (chỉ lưu máy).",
+    "customPlaceholder": "Phở / Nước dùng / Bánh phở",
+    "customSave": "Lưu",
+    "customSaved": "Đã lưu",
+    "customCleared": "Đã xóa",
+    "howTitle": "Cách chơi",
+    "howText": "Đặt máy ngang trên trán. Cúi xuống là đúng, ngửa lên là bỏ qua."
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "ทายคำบนหน้าผาก",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "directoryLink": "เครื่องมือออฟไลน์ฟรีเพิ่มเติม",
+    "share": "แชร์",
+    "soundOn": "เปิดเสียง",
+    "soundOff": "ปิดเสียง",
+    "copied": "คัดลอกแล้ว",
+    "pickPack": "ชุดคำศัพท์",
+    "packMix": "รวมทุกหมวด",
+    "packFood": "อาหาร",
+    "packAnimals": "สัตว์",
+    "packMedia": "หนังและเพลง",
+    "packObjects": "ของใช้",
+    "packWork": "งานและการเรียน",
+    "packIdioms": "สำนวน",
+    "packCustom": "กำหนดเอง",
+    "cardsUnit": "คำ",
+    "modeLabel": "โหมด",
+    "modeTalk": "อธิบาย",
+    "modeMime": "ใบ้ท่าทาง",
+    "modeSfx": "เสียงเท่านั้น",
+    "modeTaboo": "คำต้องห้าม",
+    "modeHintTalk": "อธิบายโดยไม่พูดคำนั้น",
+    "modeHintMime": "ห้ามพูด ใช้ท่าทาง",
+    "modeHintSfx": "ใช้เสียงเอฟเฟกต์เท่านั้น",
+    "modeHintTaboo": "เลี่ยงคำต้องห้าม",
+    "durationLabel": "เวลา",
+    "controlLabel": "ควบคุม",
+    "controlTilt": "เอียงเครื่อง",
+    "controlTouch": "แตะ 2 ฝั่ง",
+    "enableMotion": "เปิดเซนเซอร์",
+    "sensorReady": "พร้อม · ก้มหน้า = ถูก",
+    "sensorPending": "รอเซนเซอร์…",
+    "sensorDenied": "ไม่อนุญาต · ใช้การแตะ",
+    "sensorUnsupported": "ไม่มีไจโร · ใช้การแตะ",
+    "touchReady": "ซ้าย = ข้าม · ขวา = ถูก",
+    "startRound": "เริ่ม",
+    "emptyCustom": "เพิ่มคำที่เมนูก่อน ?",
+    "keyHint": "ปุ่ม: → ถูก · ← ข้าม · Esc จบ",
+    "holdHint": "ถือแนวนอนบนหน้าผาก",
+    "touchHoldHint": "ขวา: ถูก · ซ้าย: ข้าม",
+    "rotateHint": "หมุนแนวนอนเพื่อตัวอักษรใหญ่",
+    "cancel": "ยกเลิก",
+    "endRound": "จบ",
+    "correct": "ถูก",
+    "skip": "ข้าม",
+    "tabooPrefix": "ห้าม:",
+    "sumTitle": "สรุปผล",
+    "sumCorrect": "ถูก",
+    "sumSkipped": "ข้าม",
+    "sumTotal": "ทั้งหมด",
+    "longestTitle": "คำที่ใช้เวลานานที่สุด",
+    "timelineTitle": "เวลาแต่ละคำ",
+    "noCardsPlayed": "ยังไม่มีคำที่เล่น",
+    "playAgain": "เล่นอีกครั้ง",
+    "backSetup": "เปลี่ยนหมวด",
+    "shareRecap": "แชร์ผล",
+    "customTitle": "ชุดคำเอง",
+    "customDesc": "หนึ่งคำต่อบรรทัด ใส่คำต้องห้ามหลัง '/' หรือ ',' (เก็บในเครื่อง)",
+    "customPlaceholder": "ผัดไทย / กุ้ง / ถั่วลิสง",
+    "customSave": "บันทึก",
+    "customSaved": "บันทึกแล้ว",
+    "customCleared": "ล้างแล้ว",
+    "howTitle": "วิธีเล่น",
+    "howText": "ถือมือถือแนวนอนบนหน้าผาก ก้มลง = ถูก เงยขึ้น = ข้าม"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Built-in cross-generational word packs: 6 packs x 30 items = 180 words per language (zh-TW & en).
+// Tuple format: [word, tabooHint1, tabooHint2]
+const PACK_IDS = ['food', 'animals', 'media', 'objects', 'work', 'idioms'];
+
+const WORD_PACKS = {
+  'zh-TW': {
+    food: [
+      ['珍珠奶茶', '波霸', '黑糖'],
+      ['臭豆腐', '泡菜', '油炸'],
+      ['鹽酥雞', '九層塔', '胡椒'],
+      ['牛肉麵', '紅燒', '酸菜'],
+      ['小籠包', '湯汁', '蒸籠'],
+      ['滷肉飯', '肥肉', '白飯'],
+      ['蚵仔麵線', '大腸', '香菜'],
+      ['蔥油餅', '麵皮', '加蛋'],
+      ['胡椒餅', '炭烤', '青蔥'],
+      ['車輪餅', '紅豆', '奶油'],
+      ['潤餅', '花生粉', '高麗菜'],
+      ['鐵蛋', '淡水', '滷蛋'],
+      ['太陽餅', '台中', '麥芽'],
+      ['鳳梨酥', '伴手禮', '土鳳梨'],
+      ['愛玉冰', '檸檬', '搓籽'],
+      ['豆花', '粉圓', '薑汁'],
+      ['挫冰', '練乳', '芒果'],
+      ['烤玉米', '沙茶', '醬汁'],
+      ['大腸包小腸', '糯米腸', '香腸'],
+      ['肉圓', '彰化', '勾芡'],
+      ['擔仔麵', '肉燥', '蝦湯'],
+      ['麻醬麵', '芝麻', '乾麵'],
+      ['鍋貼', '煎餃', '底部脆'],
+      ['水煎包', '高麗菜', '煎鍋'],
+      ['皮蛋豆腐', '醬油膏', '柴魚'],
+      ['三杯雞', '九層塔', '米酒'],
+      ['宮保雞丁', '花生', '辣椒'],
+      ['火鍋', '涮肉', '高湯'],
+      ['關東煮', '蘿蔔', '便利商店'],
+      ['木瓜牛奶', '果汁機', '夜市']
+    ],
+    animals: [
+      ['袋鼠', '育兒袋', '跳躍'],
+      ['企鵝', '南極', '搖擺'],
+      ['長頸鹿', '脖子', '斑紋'],
+      ['樹懶', '慢動作', '爬樹'],
+      ['章魚', '八隻腳', '噴墨'],
+      ['無尾熊', '尤加利', '睡覺'],
+      ['孔雀', '開屏', '羽毛'],
+      ['河馬', '嘴巴大', '泡水'],
+      ['變色龍', '保護色', '長舌'],
+      ['水獺', '牽手睡', '河邊'],
+      ['柴犬', '飛機耳', '固執'],
+      ['貓頭鷹', '夜行', '轉頭'],
+      ['浣熊', '洗食物', '黑眼圈'],
+      ['螃蟹', '橫著走', '鉗子'],
+      ['海馬', '爸爸生', '捲尾'],
+      ['刺蝟', '圓球', '尖刺'],
+      ['啄木鳥', '樹幹', '敲打'],
+      ['紅鶴', '單腳站', '粉紅色'],
+      ['松鼠', '堅果', '大尾巴'],
+      ['蝙蝠', '倒吊', '超音波'],
+      ['大象', '鼻子長', '耳朵大'],
+      ['鱷魚', '眼淚', '咬合力'],
+      ['袋熊', '方形便', '澳洲'],
+      ['青蛙', '蝌蚪', '呱呱叫'],
+      ['水母', '透明', '觸手'],
+      ['海豚', '聰明', '跳出水面'],
+      ['駱駝', '沙漠', '駝峰'],
+      ['羚羊', '草原', '狂奔'],
+      ['蝸牛', '背殼', '下雨天'],
+      ['蜜蜂', '採蜜', '跳舞']
+    ],
+    media: [
+      ['鐵達尼號', '冰山', '船頭'],
+      ['神隱少女', '無臉男', '湯屋'],
+      ['灌籃高手', '櫻木', '投籃'],
+      ['哈利波特', '魔杖', '眼鏡'],
+      ['星際大戰', '光劍', '原力'],
+      ['侏羅紀公園', '恐龍', '復活'],
+      ['冰雪奇緣', '下雪', '姐妹'],
+      ['海綿寶寶', '鳳梨屋', '蟹堡'],
+      ['蠟筆小新', '大象', '屁股'],
+      ['哆啦A夢', '百寶袋', '竹蜻蜓'],
+      ['名偵探柯南', '麻醉針', '領結'],
+      ['鬼滅之刃', '呼吸法', '斬鬼'],
+      ['魷魚遊戲', '木頭人', '紅燈'],
+      ['進擊的巨人', '城牆', '立體機動'],
+      ['海賊王', '草帽', '橡膠'],
+      ['龍貓', '公車', '大樹'],
+      ['臥虎藏龍', '竹林', '輕功'],
+      ['功夫', '包租婆', '獅吼'],
+      ['海角七號', '阿嘉', '情書'],
+      ['那些年', '沈佳宜', '放天燈'],
+      ['稻香', '周杰倫', '童年'],
+      ['孤勇者', '陳奕迅', '暗巷'],
+      ['想見你', '隨身聽', '穿越'],
+      ['玩命關頭', '光頭', '飆車'],
+      ['玩具總動員', '牛仔', '太空人'],
+      ['獅子王', '草原', '舉高高'],
+      ['超人', '披風', '內褲外穿'],
+      ['蜘蛛人', '吐絲', '大樓'],
+      ['鋼鐵人', '盔甲', '胸口發光'],
+      ['動物方城市', '兔子', '狐狸']
+    ],
+    objects: [
+      ['指甲剪', '修剪', '金屬'],
+      ['棉花棒', '掏耳朵', '白色'],
+      ['雨傘', '下雨', '撐開'],
+      ['吹風機', '熱風', '頭髮'],
+      ['電風扇', '葉片', '轉動'],
+      ['微波爐', '叮一聲', '加熱'],
+      ['大同電鍋', '外鍋水', '跳起來'],
+      ['遙控器', '轉台', '電池'],
+      ['鬧鐘', '貪睡', '早上'],
+      ['訂書機', '裝訂', '針腳'],
+      ['修正帶', '塗改', '寫錯'],
+      ['便利貼', '黃色', '備忘'],
+      ['剪刀', '兩片刃', '喀擦'],
+      ['膠帶台', '鋸齒', '撕開'],
+      ['保溫瓶', '熱水', '旋開'],
+      ['開瓶器', '瓶蓋', '啤酒'],
+      ['開罐器', '鐵罐', '旋轉'],
+      ['牙線棒', '牙縫', '飯後'],
+      ['刮鬍刀', '泡沫', '下巴'],
+      ['體重計', '站上去', '數字'],
+      ['安全帽', '機車', '扣環'],
+      ['耳機', '聽歌', '降噪'],
+      ['行動電源', '充電', '低電量'],
+      ['延長線', '插座', '開關'],
+      ['晾衣夾', '陽台', '風吹'],
+      ['菜瓜布', '洗碗', '泡沫'],
+      ['馬桶刷', '廁所', '清潔'],
+      ['防蚊液', '噴霧', '夏天'],
+      ['OK繃', '傷口', '貼布'],
+      ['暖暖包', '冬天', '搓熱']
+    ],
+    work: [
+      ['加班', '下班', '宵夜'],
+      ['請假', '主管', '特休'],
+      ['打卡', '遲到', '門禁'],
+      ['面試', '履歷', '自我介紹'],
+      ['簡報', '投影', '投影片'],
+      ['開會', '會議室', '紀錄'],
+      ['年終獎金', '過年', '幾個月'],
+      ['薪水單', '發薪日', '匯款'],
+      ['已讀不回', '傳訊息', '無視'],
+      ['甩鍋', '責任', '不是我'],
+      ['畫大餅', '老闆', '承諾'],
+      ['社畜', '上班族', '疲累'],
+      ['遠端工作', '在家', '視訊'],
+      ['視訊會議', '靜音', '麥克風'],
+      ['期末考', '熬夜', '及格'],
+      ['點名', '翹課', '舉手'],
+      ['社團', '學長姐', '迎新'],
+      ['畢業典禮', '學士服', '丟帽'],
+      ['圖書館', '安靜', '借書'],
+      ['福利社', '下課', '搶麵包'],
+      ['暑假作業', '開學', '趕工'],
+      ['分組報告', '雷隊友', '上台'],
+      ['黑板', '粉筆', '板擦'],
+      ['成績單', '簽名', '爸媽'],
+      ['校外教學', '遊覽車', '零食'],
+      ['午休', '趴著睡', '手麻'],
+      ['補習班', '放學', '講義'],
+      ['實習生', '菜鳥', '轉正'],
+      ['報帳', '發票', '統編'],
+      ['尾牙', '抽獎', '敬酒']
+    ],
+    idioms: [
+      ['對牛彈琴', '音樂', '聽不懂'],
+      ['守株待兔', '樹樁', '運氣'],
+      ['畫蛇添足', '多餘', '畫腳'],
+      ['掩耳盜鈴', '摀住', '偷東西'],
+      ['亡羊補牢', '羊圈', '來得及'],
+      ['井底之蛙', '眼光短', '天空'],
+      ['瞎子摸象', '片面', '鼻子'],
+      ['狐假虎威', '借勢', '老虎'],
+      ['龜兔賽跑', '打瞌睡', '慢吞吞'],
+      ['一石二鳥', '同時', '兩個'],
+      ['半途而廢', '放棄', '中途'],
+      ['虎頭蛇尾', '開始強', '結尾弱'],
+      ['一心二用', '同時', '專心'],
+      ['水落石出', '真相', '大白'],
+      ['胸有成竹', '自信', '把握'],
+      ['破釜沉舟', '決心', '退路'],
+      ['雪中送炭', '困難', '幫忙'],
+      ['錦上添花', '更好', '加分'],
+      ['雞飛狗跳', '混亂', '吵鬧'],
+      ['鴨子聽雷', '聽不懂', '一臉茫然'],
+      ['打草驚蛇', '驚動', '事前'],
+      ['杯弓蛇影', '誤會', '自己嚇'],
+      ['樂不思蜀', '快樂', '不想回家'],
+      ['三顧茅廬', '邀請', '諸葛亮'],
+      ['破鏡重圓', '複合', '和好'],
+      ['一箭雙鵰', '兩個', '目標'],
+      ['畫龍點睛', '關鍵', '眼睛'],
+      ['騎虎難下', '進退', '兩難'],
+      ['臨時抱佛腳', '考前', '匆忙'],
+      ['殺雞用牛刀', '小事', '大材']
+    ]
+  },
+  en: {
+    food: [
+      ['Bubble Tea', 'Tapioca', 'Straw'],
+      ['Sushi Roll', 'Seaweed', 'Wasabi'],
+      ['Hot Dog', 'Mustard', 'Bun'],
+      ['Grilled Cheese', 'Butter', 'Melted'],
+      ['French Fries', 'Ketchup', 'Potato'],
+      ['Pizza Slice', 'Pepperoni', 'Cheese'],
+      ['Taco Tuesday', 'Salsa', 'Tortilla'],
+      ['Ramen Bowl', 'Noodles', 'Broth'],
+      ['Ice Cream Cone', 'Scoop', 'Melt'],
+      ['Pancake Stack', 'Syrup', 'Breakfast'],
+      ['Avocado Toast', 'Brunch', 'Sourdough'],
+      ['Popcorn', 'Cinema', 'Butter'],
+      ['Cotton Candy', 'Carnival', 'Sugar'],
+      ['Spaghetti', 'Meatball', 'Fork'],
+      ['Croissant', 'Flaky', 'French'],
+      ['Guacamole', 'Avocado', 'Lime'],
+      ['Dim Sum', 'Steamer', 'Cart'],
+      ['Pretzel', 'Salt', 'Twist'],
+      ['Waffle', 'Grid', 'Syrup'],
+      ['Milkshake', 'Blender', 'Diner'],
+      ['Cheesecake', 'Slice', 'Graham'],
+      ['Burrito', 'Wrapped', 'Beans'],
+      ['Pad Thai', 'Peanut', 'Lime'],
+      ['Garlic Bread', 'Oven', 'Butter'],
+      ['Nachos', 'Jalapeno', 'Chips'],
+      ['Bagel', 'Cream cheese', 'Hole'],
+      ['Fried Chicken', 'Crispy', 'Bucket'],
+      ['Apple Pie', 'Cinnamon', 'Crust'],
+      ['Smoothie Bowl', 'Berries', 'Spoon'],
+      ['Corn on the Cob', 'Butter', 'Summer']
+    ],
+    animals: [
+      ['Kangaroo', 'Pouch', 'Jump'],
+      ['Penguin', 'Antarctica', 'Waddle'],
+      ['Giraffe', 'Neck', 'Spots'],
+      ['Sloth', 'Slow', 'Tree'],
+      ['Octopus', 'Eight arms', 'Ink'],
+      ['Koala', 'Eucalyptus', 'Sleep'],
+      ['Peacock', 'Feathers', 'Fan'],
+      ['Hippo', 'River', 'Wide mouth'],
+      ['Chameleon', 'Color', 'Tongue'],
+      ['Sea Otter', 'Float', 'Hold hands'],
+      ['Owl', 'Night', 'Head turn'],
+      ['Raccoon', 'Mask', 'Trash'],
+      ['Crab', 'Sideways', 'Claws'],
+      ['Seahorse', 'Tail', 'Ocean'],
+      ['Hedgehog', 'Spikes', 'Roll up'],
+      ['Woodpecker', 'Tree', 'Peck'],
+      ['Flamingo', 'Pink', 'One leg'],
+      ['Squirrel', 'Acorn', 'Bushy tail'],
+      ['Bat', 'Cave', 'Upside down'],
+      ['Elephant', 'Trunk', 'Tusk'],
+      ['Crocodile', 'Swamp', 'Snap'],
+      ['Frog', 'Lily pad', 'Ribbit'],
+      ['Jellyfish', 'Sting', 'Tentacles'],
+      ['Dolphin', 'Leap', 'Smart'],
+      ['Camel', 'Desert', 'Hump'],
+      ['Snail', 'Shell', 'Slow'],
+      ['Honeybee', 'Hive', 'Buzz'],
+      ['Gorilla', 'Chest beat', 'Jungle'],
+      ['Porcupine', 'Quills', 'Sharp'],
+      ['Seal', 'Clap', 'Flippers']
+    ],
+    media: [
+      ['Titanic', 'Iceberg', 'Ship'],
+      ['Jurassic Park', 'Dinosaur', 'Island'],
+      ['Star Wars', 'Lightsaber', 'Force'],
+      ['Harry Potter', 'Wand', 'Scar'],
+      ['Frozen', 'Snow', 'Sisters'],
+      ['The Lion King', 'Savanna', 'Pride'],
+      ['Toy Story', 'Cowboy', 'Woody'],
+      ['Finding Nemo', 'Clownfish', 'Ocean'],
+      ['Spider-Man', 'Web', 'Wall'],
+      ['Superman', 'Cape', 'Kryptonite'],
+      ['The Matrix', 'Red pill', 'Dodge'],
+      ['Spirited Away', 'Bathhouse', 'Spirit'],
+      ['SpongeBob', 'Pineapple', 'Burger'],
+      ['Inception', 'Dream', 'Spinning top'],
+      ['Up', 'Balloons', 'House'],
+      ['Shrek', 'Ogre', 'Swamp'],
+      ['Avatar', 'Blue', 'Pandora'],
+      ['The Godfather', 'Offer', 'Mafia'],
+      ['Home Alone', 'Burglars', 'Christmas'],
+      ['Back to the Future', 'DeLorean', '1985'],
+      ['Ghostbusters', 'Proton', 'Slime'],
+      ['Ratatouille', 'Chef', 'Rat'],
+      ['Rocky', 'Stairs', 'Boxing'],
+      ['Jaws', 'Shark', 'Beach'],
+      ['E.T.', 'Bike', 'Phone home'],
+      ['Kung Fu Panda', 'Noodles', 'Dragon'],
+      ['Top Gun', 'Jets', 'Aviator'],
+      ['Forrest Gump', 'Chocolates', 'Bench'],
+      ['La La Land', 'Jazz', 'Dance'],
+      ['Wall-E', 'Robot', 'Trash']
+    ],
+    objects: [
+      ['Nail Clippers', 'Trim', 'Fingers'],
+      ['Cotton Swab', 'Ear', 'White'],
+      ['Umbrella', 'Rain', 'Open'],
+      ['Hair Dryer', 'Hot air', 'Plug'],
+      ['Electric Fan', 'Blades', 'Spin'],
+      ['Microwave', 'Beep', 'Heat'],
+      ['Rice Cooker', 'Steam', 'Kitchen'],
+      ['Remote Control', 'Channels', 'Batteries'],
+      ['Alarm Clock', 'Snooze', 'Morning'],
+      ['Stapler', 'Paper', 'Metal'],
+      ['Sticky Note', 'Yellow', 'Square'],
+      ['Scissors', 'Cut', 'Two blades'],
+      ['Tape Dispenser', 'Teeth', 'Tear'],
+      ['Thermos', 'Hot', 'Cap'],
+      ['Bottle Opener', 'Crown cap', 'Soda'],
+      ['Can Opener', 'Tin', 'Twist'],
+      ['Dental Floss', 'Teeth', 'String'],
+      ['Razor', 'Foam', 'Shave'],
+      ['Bathroom Scale', 'Weight', 'Step on'],
+      ['Bike Helmet', 'Strap', 'Head'],
+      ['Headphones', 'Music', 'Ears'],
+      ['Power Bank', 'Charge', 'Battery'],
+      ['Extension Cord', 'Outlet', 'Plug'],
+      ['Clothespin', 'Laundry', 'Line'],
+      ['Kitchen Sponge', 'Dishes', 'Soap'],
+      ['Flashlight', 'Dark', 'Beam'],
+      ['Corkscrew', 'Wine', 'Twist'],
+      ['Toaster', 'Bread', 'Pop up'],
+      ['Lint Roller', 'Hair', 'Sticky'],
+      ['Toothbrush', 'Mint', 'Bristles']
+    ],
+    work: [
+      ['Overtime', 'Late', 'Office'],
+      ['Sick Day', 'Call in', 'Doctor'],
+      ['Job Interview', 'Resume', 'Hire'],
+      ['Slide Deck', 'Projector', 'Bullet'],
+      ['Zoom Meeting', 'Muted', 'Camera'],
+      ['Coffee Break', 'Mug', 'Gossip'],
+      ['Payday', 'Check', 'Bank'],
+      ['Out of Office', 'Reply', 'Vacation'],
+      ['Deadline', 'Rush', 'Tonight'],
+      ['Brainstorm', 'Whiteboard', 'Ideas'],
+      ['Promotion', 'Raise', 'Title'],
+      ['Intern', 'Newbie', 'Coffee'],
+      ['Expense Report', 'Receipt', 'Approve'],
+      ['Group Project', 'Slides', 'Partner'],
+      ['Pop Quiz', 'Surprise', 'Grade'],
+      ['Final Exam', 'Study', 'All-nighter'],
+      ['Detention', 'After school', 'Trouble'],
+      ['Graduation', 'Cap', 'Diploma'],
+      ['Library', 'Quiet', 'Books'],
+      ['Locker', 'Combo', 'Hallway'],
+      ['Cafeteria', 'Tray', 'Lunch'],
+      ['Field Trip', 'Yellow bus', 'Slip'],
+      ['Attendance', 'Roll call', 'Present'],
+      ['Report Card', 'Parents', 'Sign'],
+      ['Chalkboard', 'Eraser', 'Dust'],
+      ['Printer Jam', 'Paper', 'Toner'],
+      ['Spreadsheets', 'Rows', 'Formula'],
+      ['Morning Commute', 'Traffic', 'Train'],
+      ['Office Party', 'Cake', 'Awkward'],
+      ['Vacation Request', 'Manager', 'Approve']
+    ],
+    idioms: [
+      ['Piece of Cake', 'Easy', 'Dessert'],
+      ['Break a Leg', 'Luck', 'Stage'],
+      ['Spill the Beans', 'Secret', 'Tell'],
+      ['Hit the Sack', 'Sleep', 'Bed'],
+      ['Bite the Bullet', 'Brave', 'Endure'],
+      ['Once in a Blue Moon', 'Rare', 'Sky'],
+      ['Under the Weather', 'Sick', 'Rain'],
+      ['Cold Feet', 'Nervous', 'Wedding'],
+      ['Kill Two Birds', 'One stone', 'Both'],
+      ['Blessing in Disguise', 'Hidden', 'Good'],
+      ['Cry Over Spilled Milk', 'Regret', 'Past'],
+      ['Barking Up the Wrong Tree', 'Mistake', 'Dog'],
+      ['Cost an Arm and a Leg', 'Expensive', 'Price'],
+      ['Elephant in the Room', 'Obvious', 'Ignore'],
+      ['Beat Around the Bush', 'Avoid', 'Direct'],
+      ['Burn the Midnight Oil', 'Late', 'Work'],
+      ['On Cloud Nine', 'Happy', 'Float'],
+      ['Let the Cat Out', 'Bag', 'Secret'],
+      ['Pull Someone’s Leg', 'Joke', 'Tease'],
+      ['Burn Bridges', 'Return', 'Anger'],
+      ['Call It a Day', 'Stop', 'Finish'],
+      ['Fish Out of Water', 'Awkward', 'Place'],
+      ['Speak of the Devil', 'Appear', 'Name'],
+      ['Throw in the Towel', 'Quit', 'Boxing'],
+      ['Walk on Eggshells', 'Careful', 'Fragile'],
+      ['Steal the Thunder', 'Attention', 'Storm'],
+      ['Miss the Boat', 'Too late', 'Chance'],
+      ['Jump on the Bandwagon', 'Trend', 'Follow'],
+      ['Time Flies', 'Fast', 'Clock'],
+      ['Butterflies in Stomach', 'Nervous', 'Feel']
+    ]
+  }
+};
+
+function getPackLanguage(code) {
+  return code === 'zh-TW' || code === 'zh-CN' ? 'zh-TW' : 'en';
+}
+
+function getPackItems(packId, langCode, customList) {
+  if (packId === 'custom') return Array.isArray(customList) ? customList.slice() : [];
+  const pLang = getPackLanguage(langCode);
+  const bank = WORD_PACKS[pLang] || WORD_PACKS.en;
+  if (packId === 'mix') {
+    const all = [];
+    for (const id of PACK_IDS) {
+      for (const row of bank[id]) all.push({ word: row[0], taboos: row.slice(1).filter(Boolean), pack: id });
+    }
+    return all;
+  }
+  const rows = bank[packId] || bank.food;
+  return rows.map(row => ({ word: row[0], taboos: row.slice(1).filter(Boolean), pack: packId }));
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { PACK_IDS, WORD_PACKS, getPackLanguage, getPackItems };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+
+const STORAGE_LANG = 'tilt-charades.language';
+const STORAGE_PREFS = 'tilt-charades.prefs';
+const STORAGE_CUSTOM = 'tilt-charades.customWords';
+
+const DEFAULT_PREFS = {
+  pack: 'mix',
+  mode: 'talk',
+  duration: 60,
+  control: 'tilt',
+  sound: true
+};
+
+// Exposed globally so site.js can check whether an installed-app reload is safe.
+var roundState = 'setup'; // 'setup' | 'countdown' | 'play' | 'summary'
+
+const language = el('language');
+const dialog = el('helpDialog');
+
+const PACK_META = {
+  mix: { key: 'packMix', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' },
+  food: { key: 'packFood', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M7 19h10"/><path d="M9 4v4"/><path d="M12 3v5"/><path d="M15 4v4"/></svg>' },
+  animals: { key: 'packAnimals', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="9.5" r="2"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="7.5" r="2"/><circle cx="18.5" cy="12" r="2"/><path d="M7.5 17.5c0-3 2.5-5.5 5-5.5s4.5 2.5 4.5 5.5c0 2-1.8 3-4.5 3s-5-1-5-3Z"/></svg>' },
+  media: { key: 'packMedia', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>' },
+  objects: { key: 'packObjects', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4"/><path d="m5.6 5.6 2.8 2.8"/><path d="M18.4 5.6 15.6 8.4"/><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 7a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9Z"/></svg>' },
+  work: { key: 'packWork', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>' },
+  idioms: { key: 'packIdioms', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M8 7h7"/><path d="M8 11h5"/></svg>' },
+  custom: { key: 'packCustom', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' }
+};
+
+const MODE_META = {
+  talk: { key: 'modeTalk', hint: 'modeHintTalk' },
+  mime: { key: 'modeMime', hint: 'modeHintMime' },
+  sfx: { key: 'modeSfx', hint: 'modeHintSfx' },
+  taboo: { key: 'modeTaboo', hint: 'modeHintTaboo' }
+};
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(STORAGE_LANG)); } catch {}
+
+let prefs = loadPrefs();
+let customWords = loadCustomWords();
+
+let sensorState = 'unknown'; // 'unknown' | 'needs-perm' | 'pending' | 'ready' | 'denied' | 'unsupported'
+let orientationBound = false;
+let sensorWatchTimer = null;
+let smoothTilt = 0;
+let hasTiltSample = false;
+let tiltArmed = true;
+let activeControl = 'tilt';
+
+let audioCtx = null;
+let wakeLock = null;
+let toastTimer = null;
+let countdownTimer = null;
+let tickTimer = null;
+let rafId = null;
+let feedbackTimer = null;
+
+let deck = [];
+let deckIndex = 0;
+let currentCard = null;
+let cardStartedAt = 0;
+let roundEndAt = 0;
+let roundDurationMs = 60000;
+let played = [];
+let correctCount = 0;
+let inFeedback = false;
+
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function t(key) {
+  const code = currentLang();
+  return messages[code]?.[key] ?? messages.en[key] ?? key;
+}
+
+function loadPrefs() {
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFS);
+    if (!raw) return { ...DEFAULT_PREFS };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_PREFS };
+    return {
+      pack: ['mix', 'custom', ...PACK_IDS].includes(parsed.pack) ? parsed.pack : 'mix',
+      mode: Object.hasOwn(MODE_META, parsed.mode) ? parsed.mode : 'talk',
+      duration: parsed.duration === 90 ? 90 : 60,
+      control: parsed.control === 'touch' ? 'touch' : 'tilt',
+      sound: parsed.sound !== false
+    };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
+function savePrefs() {
+  try { localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs)); } catch {}
+}
+
+function loadCustomWords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_CUSTOM);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(item => item && typeof item.word === 'string' && item.word.trim())
+      .slice(0, 200)
+      .map(item => ({
+        word: item.word.trim().slice(0, 60),
+        taboos: Array.isArray(item.taboos)
+          ? item.taboos.filter(s => typeof s === 'string' && s.trim()).slice(0, 3).map(s => s.trim().slice(0, 24))
+          : []
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomWords(list) {
+  customWords = list;
+  try {
+    if (list.length) localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(list));
+    else localStorage.removeItem(STORAGE_CUSTOM);
+  } catch {}
+}
+
+function parseCustomText(raw) {
+  const out = [];
+  const seen = new Set();
+  for (const line of String(raw || '').split(/\r?\n/)) {
+    const parts = line.split(/[\/|｜,，\t]/).map(s => s.trim()).filter(Boolean);
+    if (!parts.length) continue;
+    const word = parts[0].slice(0, 60);
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ word, taboos: parts.slice(1, 4).map(s => s.slice(0, 24)) });
+    if (out.length >= 200) break;
+  }
+  return out;
+}
+
+function customToText(list) {
+  return list.map(item => [item.word, ...(item.taboos || [])].join(' / ')).join('\n');
+}
+
+function showToast(msg) {
+  const node = el('toast');
+  node.textContent = msg;
+  node.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+}
+
+// ==================== PURE WEBAUDIO SYNTHESIS ====================
+function ensureAudio() {
+  if (!prefs.sound) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try { audioCtx = new Ctx(); } catch { return null; }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function tone(freq, startOffset, dur, gainPeak, type = 'sine', slideTo = null) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.03);
+}
+
+function soundCountdown(isGo) {
+  if (isGo) {
+    tone(587.33, 0, 0.16, 0.14, 'triangle');
+    tone(880, 0.08, 0.34, 0.18, 'sine');
+  } else {
+    tone(440, 0, 0.1, 0.1, 'triangle');
+  }
+}
+
+function soundCorrect() {
+  // Crisp brass gong / table-bell chime (two harmonic partials)
+  tone(587.33, 0, 0.42, 0.16, 'triangle');
+  tone(880, 0.04, 0.48, 0.18, 'sine');
+  tone(1174.66, 0.04, 0.36, 0.09, 'sine');
+}
+
+function soundSkip() {
+  // Muted downward slide tone
+  tone(330, 0, 0.2, 0.12, 'sine', 180);
+}
+
+function soundEnd() {
+  tone(659.25, 0, 0.2, 0.13, 'triangle');
+  tone(523.25, 0.18, 0.32, 0.14, 'triangle');
+  tone(392, 0.36, 0.55, 0.15, 'sine');
+}
+
+function vibrate(pattern) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch {}
+}
+
+// ==================== WAKE LOCK ====================
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; }, { once: true });
+    }
+  } catch {}
+}
+
+function releaseWakeLock() {
+  try {
+    if (wakeLock) {
+      const lock = wakeLock;
+      wakeLock = null;
+      lock.release().catch(() => {});
+    }
+  } catch {}
+}
+
+// ==================== SENSOR / TILT PHYSICS ====================
+function detectInitialSensorState() {
+  if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
+    return 'unsupported';
+  }
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    return 'needs-perm';
+  }
+  return 'pending';
+}
+
+function computeForeheadTilt(event) {
+  if (typeof event.beta !== 'number' || typeof event.gamma !== 'number') return null;
+  if (!Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return null;
+  // Gimbal-safe pitch of screen normal relative to gravity (+Z = sky, -Z = floor).
+  // Upright vertical on forehead (landscape-left, landscape-right, or portrait) => 0 deg.
+  // Forward nod (screen faces floor) => negative deg (<= -32 = CORRECT).
+  // Backward tilt (screen faces ceiling) => positive deg (>= +32 = SKIP).
+  const b = event.beta * Math.PI / 180;
+  const g = event.gamma * Math.PI / 180;
+  const zn = Math.max(-1, Math.min(1, Math.cos(b) * Math.cos(g)));
+  return Math.asin(zn) * 180 / Math.PI;
+}
+
+function handleOrientation(event) {
+  const deg = computeForeheadTilt(event);
+  if (deg === null) return;
+  if (!hasTiltSample) {
+    hasTiltSample = true;
+    smoothTilt = deg;
+    if (sensorState !== 'ready') {
+      sensorState = 'ready';
+      renderSensorStatus();
+      if (roundState === 'play' && prefs.control === 'tilt') applyPlayControlLayout();
+    }
+  } else {
+    smoothTilt = smoothTilt * 0.72 + deg * 0.28;
+  }
+  if (roundState === 'play' && activeControl === 'tilt') {
+    updateTiltGauge(smoothTilt);
+    if (inFeedback) return;
+    if (!tiltArmed) {
+      if (Math.abs(smoothTilt) <= 16) tiltArmed = true;
+      return;
+    }
+    if (smoothTilt <= -32) {
+      tiltArmed = false;
+      scoreCard('correct');
+    } else if (smoothTilt >= 32) {
+      tiltArmed = false;
+      scoreCard('skip');
+    }
+  }
+}
+
+function updateTiltGauge(deg) {
+  const needle = el('tiltNeedle');
+  if (!needle) return;
+  // Map +45 deg (Skip / left) .. 0 deg (center) .. -45 deg (Correct / right)
+  const clamped = Math.max(-45, Math.min(45, deg));
+  const pct = 50 - (clamped / 45) * 46;
+  needle.style.left = pct.toFixed(1) + '%';
+}
+
+function bindOrientation() {
+  if (orientationBound || typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
+  window.addEventListener('deviceorientation', handleOrientation);
+  orientationBound = true;
+}
+
+function unbindOrientation() {
+  clearTimeout(sensorWatchTimer);
+  sensorWatchTimer = null;
+  if (!orientationBound) return;
+  window.removeEventListener('deviceorientation', handleOrientation);
+  orientationBound = false;
+}
+
+async function requestMotionPermission() {
+  if (typeof DeviceOrientationEvent === 'undefined') {
+    sensorState = 'unsupported';
+    renderSensorStatus();
+    return false;
+  }
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    try {
+      const res = await DeviceOrientationEvent.requestPermission();
+      if (res === 'granted') {
+        sensorState = 'pending';
+        bindOrientation();
+        renderSensorStatus();
+        return true;
+      }
+      sensorState = 'denied';
+      prefs.control = 'touch';
+      savePrefs();
+      renderControls();
+      renderSensorStatus();
+      return false;
+    } catch {
+      sensorState = 'denied';
+      prefs.control = 'touch';
+      savePrefs();
+      renderControls();
+      renderSensorStatus();
+      return false;
+    }
+  }
+  bindOrientation();
+  return true;
+}
+
+function renderSensorStatus() {
+  const badge = el('sensorStatus');
+  const permBtn = el('btnSensorPerm');
+  badge.classList.remove('ok', 'warn');
+  permBtn.hidden = true;
+
+  if (prefs.control === 'touch') {
+    badge.textContent = t('touchReady');
+    return;
+  }
+  if (sensorState === 'ready') {
+    badge.textContent = t('sensorReady');
+    badge.classList.add('ok');
+  } else if (sensorState === 'needs-perm') {
+    badge.textContent = t('sensorPending');
+    permBtn.hidden = false;
+  } else if (sensorState === 'denied') {
+    badge.textContent = t('sensorDenied');
+    badge.classList.add('warn');
+  } else if (sensorState === 'unsupported') {
+    badge.textContent = t('sensorUnsupported');
+    badge.classList.add('warn');
+  } else {
+    badge.textContent = t('sensorPending');
+  }
+}
+
+// ==================== TRANSLATION & UI SYNC ====================
+function translate() {
+  const code = currentLang();
+  const dict = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = dict.appTitle;
+  el('appTitle').textContent = dict.appTitle;
+  const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  const appMeta = document.querySelector('meta[name="application-name"]');
+  if (appleMeta) appleMeta.content = dict.appTitle;
+  if (appMeta) appMeta.content = dict.appTitle;
+
+  language.options[0].textContent = dict.auto;
+  language.value = choice || 'auto';
+  el('language').setAttribute('aria-label', dict.language);
+  el('help').setAttribute('aria-label', dict.help);
+  el('close').setAttribute('aria-label', dict.close);
+  el('btnShareTop').setAttribute('aria-label', dict.share);
+  el('btnCancelCountdown').setAttribute('aria-label', dict.cancel);
+  el('btnEndRound').setAttribute('aria-label', dict.endRound);
+  el('zoneSkip').setAttribute('aria-label', dict.skip);
+  el('zoneCorrect').setAttribute('aria-label', dict.correct);
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = dict[node.dataset.text] ?? messages.en[node.dataset.text] ?? '';
+  }
+  for (const node of document.querySelectorAll('[data-placeholder]')) {
+    node.placeholder = dict[node.dataset.placeholder] ?? messages.en[node.dataset.placeholder] ?? '';
+  }
+
+  renderSoundButton();
+  renderPackGrid();
+  renderModes();
+  renderControls();
+  renderSensorStatus();
+  renderCustomCount();
+  updateActiveModeBadges();
+  if (roundState === 'play' && currentCard) renderCard(currentCard);
+  if (roundState === 'summary') renderSummary();
+}
+
+function renderSoundButton() {
+  el('iconSoundOn').hidden = !prefs.sound;
+  el('iconSoundOff').hidden = prefs.sound;
+  el('btnSound').setAttribute('aria-pressed', String(prefs.sound));
+  el('btnSound').setAttribute('aria-label', t(prefs.sound ? 'soundOn' : 'soundOff'));
+}
+
+function renderPackGrid() {
+  const grid = el('packGrid');
+  const lang = currentLang();
+  const ids = ['mix', ...PACK_IDS, 'custom'];
+  if (prefs.pack === 'custom' && !customWords.length) {
+    prefs.pack = 'mix';
+    savePrefs();
+  }
+  grid.replaceChildren();
+  const totalBuiltIn = getPackItems('mix', lang, customWords).length;
+  el('deckCountMeta').textContent = `${totalBuiltIn} ${t('cardsUnit')}`;
+
+  for (const id of ids) {
+    const meta = PACK_META[id];
+    const count = getPackItems(id, lang, customWords).length;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pack-card' + (prefs.pack === id ? ' active' : '');
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(prefs.pack === id));
+    btn.dataset.pack = id;
+    btn.innerHTML = `<div class="pack-card-top"><span class="pack-icon">${meta.svg}</span><span class="pack-count">${count}</span></div><span class="pack-name"></span>`;
+    btn.querySelector('.pack-name').textContent = t(meta.key);
+    btn.addEventListener('click', () => {
+      if (id === 'custom' && !customWords.length) {
+        el('customWordsInput').value = '';
+        el('customStatus').textContent = '';
+        renderCustomCount();
+        dialog.showModal();
+        el('customWordsInput').focus();
+        return;
+      }
+      prefs.pack = id;
+      savePrefs();
+      renderPackGrid();
+    });
+    grid.append(btn);
+  }
+}
+
+function renderModes() {
+  for (const btn of document.querySelectorAll('#modeGroup .seg-btn')) {
+    const active = btn.dataset.mode === prefs.mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-checked', String(active));
+  }
+  el('modeHintText').textContent = t(MODE_META[prefs.mode].hint);
+}
+
+function renderControls() {
+  for (const btn of document.querySelectorAll('#durationGroup .pill-btn')) {
+    const active = Number(btn.dataset.duration) === prefs.duration;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-checked', String(active));
+  }
+  for (const btn of document.querySelectorAll('#controlGroup .pill-btn')) {
+    const active = btn.dataset.control === prefs.control;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-checked', String(active));
+  }
+}
+
+function renderCustomCount() {
+  el('customCountLabel').textContent = `${customWords.length} ${t('cardsUnit')}`;
+}
+
+function updateActiveModeBadges() {
+  const label = t(MODE_META[prefs.mode].key);
+  for (const id of ['countdownMode', 'playModeBadge']) {
+    const chip = el(id);
+    chip.className = 'mode-chip mode-' + prefs.mode;
+    chip.textContent = label;
+  }
+  el('countdownHint').textContent = t(activeControl === 'touch' ? 'touchHoldHint' : 'holdHint');
+}
+
+// ==================== SCREEN SWITCHING ====================
+function setScreen(next) {
+  roundState = next;
+  document.body.classList.toggle('in-play', next === 'countdown' || next === 'play');
+  el('screenSetup').hidden = next !== 'setup';
+  el('screenCountdown').hidden = next !== 'countdown';
+  el('screenPlay').hidden = next !== 'play';
+  el('screenSummary').hidden = next !== 'summary';
+}
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function nextCardFromDeck() {
+  if (!deck.length) return null;
+  if (deckIndex >= deck.length) {
+    const lastWord = currentCard?.word;
+    deck = shuffle(deck);
+    if (deck.length > 1 && deck[0].word === lastWord) {
+      [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+    }
+    deckIndex = 0;
+  }
+  return deck[deckIndex++];
+}
+
+function renderCard(card) {
+  const wordEl = el('cardWord');
+  wordEl.textContent = card.word;
+  wordEl.classList.remove('len-md', 'len-lg');
+  const len = [...card.word].length;
+  const isLatin = /[A-Za-z]/.test(card.word);
+  if ((isLatin && len >= 18) || (!isLatin && len >= 7)) wordEl.classList.add('len-lg');
+  else if ((isLatin && len >= 12) || (!isLatin && len >= 5)) wordEl.classList.add('len-md');
+
+  const tabooBox = el('cardTaboos');
+  const showTaboos = prefs.mode === 'taboo' && Array.isArray(card.taboos) && card.taboos.length > 0;
+  tabooBox.hidden = !showTaboos;
+  if (showTaboos) {
+    tabooBox.replaceChildren();
+    const prefix = document.createElement('span');
+    prefix.className = 'taboo-label';
+    prefix.textContent = t('tabooPrefix');
+    tabooBox.append(prefix);
+    for (const kw of card.taboos) {
+      const chip = document.createElement('span');
+      chip.className = 'taboo-chip';
+      chip.textContent = kw;
+      tabooBox.append(chip);
+    }
+  }
+}
+
+function applyPlayControlLayout() {
+  const useTouch = activeControl === 'touch';
+  el('touchZones').hidden = !useTouch;
+  el('manualControls').hidden = useTouch;
+  el('tiltGauge').hidden = useTouch || sensorState !== 'ready';
+}
+
+function clearTimers() {
+  clearInterval(countdownTimer);
+  countdownTimer = null;
+  clearInterval(tickTimer);
+  tickTimer = null;
+  clearTimeout(feedbackTimer);
+  feedbackTimer = null;
+  clearTimeout(sensorWatchTimer);
+  sensorWatchTimer = null;
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+}
+
+async function startFlow() {
+  if (roundState === 'countdown' || roundState === 'play') return;
+  const items = getPackItems(prefs.pack, currentLang(), customWords);
+  if (!items.length) {
+    showToast(t('emptyCustom'));
+    return;
+  }
+  ensureAudio();
+
+  if (prefs.control === 'tilt') {
+    if (sensorState === 'needs-perm') {
+      await requestMotionPermission();
+    } else if (sensorState !== 'unsupported' && sensorState !== 'denied') {
+      bindOrientation();
+    }
+    activeControl = (sensorState === 'denied' || sensorState === 'unsupported') ? 'touch' : 'tilt';
+  } else {
+    activeControl = 'touch';
+  }
+
+  deck = shuffle(items);
+  deckIndex = 0;
+  played = [];
+  correctCount = 0;
+  inFeedback = false;
+  tiltArmed = true;
+
+  requestWakeLock();
+  updateActiveModeBadges();
+  setScreen('countdown');
+
+  let remaining = 3;
+  el('countdownNum').textContent = String(remaining);
+  soundCountdown(false);
+
+  countdownTimer = setInterval(() => {
+    remaining -= 1;
+    if (remaining > 0) {
+      el('countdownNum').textContent = String(remaining);
+      soundCountdown(false);
+    } else {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      soundCountdown(true);
+      beginRound();
+    }
+  }, 800);
+}
+
+function beginRound() {
+  roundDurationMs = prefs.duration * 1000;
+  roundEndAt = performance.now() + roundDurationMs;
+  el('playScore').textContent = '0';
+  el('wordCard').classList.remove('fb-correct', 'fb-skip');
+  el('cardFeedback').hidden = true;
+  applyPlayControlLayout();
+  setScreen('play');
+
+  // If Tilt mode was selected but no sensor data arrives quickly (desktop/sensorless), fall back gracefully.
+  if (activeControl === 'tilt' && !hasTiltSample) {
+    clearTimeout(sensorWatchTimer);
+    sensorWatchTimer = setTimeout(() => {
+      if (roundState === 'play' && !hasTiltSample && activeControl === 'tilt') {
+        sensorState = 'unsupported';
+        activeControl = 'touch';
+        applyPlayControlLayout();
+        renderSensorStatus();
+      }
+    }, 1400);
+  }
+
+  currentCard = nextCardFromDeck();
+  if (currentCard) {
+    renderCard(currentCard);
+    cardStartedAt = performance.now();
+  }
+  updateClock();
+  tickTimer = setInterval(updateClock, 100);
+  const loop = () => {
+    if (roundState !== 'play') return;
+    updateClock();
+    rafId = requestAnimationFrame(loop);
+  };
+  rafId = requestAnimationFrame(loop);
+}
+
+function updateClock() {
+  if (roundState !== 'play') return;
+  const remMs = Math.max(0, roundEndAt - performance.now());
+  const secs = Math.ceil(remMs / 1000);
+  const timerEl = el('playTimer');
+  const barEl = el('timerBarFill');
+  timerEl.textContent = String(secs);
+  const ratio = roundDurationMs > 0 ? remMs / roundDurationMs : 0;
+  barEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+  timerEl.classList.toggle('danger', secs <= 5);
+  timerEl.classList.toggle('warn', secs > 5 && secs <= 15);
+  barEl.classList.toggle('danger', secs <= 5);
+  barEl.classList.toggle('warn', secs > 5 && secs <= 15);
+
+  if (remMs <= 0) finishRound(true);
+}
+
+function scoreCard(status) {
+  if (roundState !== 'play' || inFeedback || !currentCard) return;
+  inFeedback = true;
+  const now = performance.now();
+  const durationMs = Math.max(100, Math.round(now - cardStartedAt));
+  played.push({
+    word: currentCard.word,
+    status,
+    durationMs
+  });
+  if (status === 'correct') {
+    correctCount += 1;
+    el('playScore').textContent = String(correctCount);
+    soundCorrect();
+    vibrate(45);
+  } else {
+    soundSkip();
+    vibrate([25, 35, 25]);
+  }
+
+  const cardEl = el('wordCard');
+  cardEl.classList.remove('fb-correct', 'fb-skip');
+  cardEl.classList.add(status === 'correct' ? 'fb-correct' : 'fb-skip');
+  el('fbIconOk').hidden = status !== 'correct';
+  el('fbIconSkip').hidden = status !== 'skip';
+  el('fbLabel').textContent = t(status === 'correct' ? 'correct' : 'skip');
+  el('cardFeedback').hidden = false;
+
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => {
+    if (roundState !== 'play') return;
+    cardEl.classList.remove('fb-correct', 'fb-skip');
+    el('cardFeedback').hidden = true;
+    inFeedback = false;
+    currentCard = nextCardFromDeck();
+    if (currentCard) {
+      renderCard(currentCard);
+      cardStartedAt = performance.now();
+    }
+  }, 580);
+}
+
+function finishRound(playAudio = true) {
+  if (roundState === 'summary' || roundState === 'setup') return;
+  clearTimers();
+  releaseWakeLock();
+  inFeedback = false;
+  el('wordCard').classList.remove('fb-correct', 'fb-skip');
+  el('cardFeedback').hidden = true;
+  if (playAudio) soundEnd();
+  renderSummary();
+  setScreen('summary');
+}
+
+function cancelToSetup() {
+  clearTimers();
+  releaseWakeLock();
+  inFeedback = false;
+  el('wordCard').classList.remove('fb-correct', 'fb-skip');
+  el('cardFeedback').hidden = true;
+  renderPackGrid();
+  renderSensorStatus();
+  setScreen('setup');
+}
+
+function formatSec(ms) {
+  return (ms / 1000).toFixed(1) + 's';
+}
+
+function renderSummary() {
+  const skipped = played.length - correctCount;
+  el('sumCorrect').textContent = String(correctCount);
+  el('sumSkipped').textContent = String(skipped);
+  el('sumTotal').textContent = String(played.length);
+  const packName = t(PACK_META[prefs.pack]?.key || 'packMix');
+  const modeName = t(MODE_META[prefs.mode]?.key || 'modeTalk');
+  el('sumMeta').textContent = `${packName} · ${modeName} · ${prefs.duration}s`;
+
+  const list = el('summaryList');
+  const empty = el('summaryEmpty');
+  const longestBox = el('longestCard');
+  list.replaceChildren();
+
+  if (!played.length) {
+    empty.hidden = false;
+    longestBox.hidden = true;
+    return;
+  }
+  empty.hidden = true;
+
+  let longestIdx = 0;
+  let maxMs = played[0].durationMs;
+  for (let i = 1; i < played.length; i++) {
+    if (played[i].durationMs > maxMs) {
+      maxMs = played[i].durationMs;
+      longestIdx = i;
+    }
+  }
+  const longest = played[longestIdx];
+  longestBox.hidden = false;
+  el('longestWord').textContent = longest.word;
+  el('longestTime').textContent = formatSec(longest.durationMs);
+  const lStatus = el('longestStatus');
+  lStatus.className = 'status-pill ' + (longest.status === 'correct' ? 'ok' : 'skip');
+  lStatus.textContent = t(longest.status === 'correct' ? 'correct' : 'skip');
+
+  for (let i = 0; i < played.length; i++) {
+    const item = played[i];
+    const row = document.createElement('li');
+    row.className = 'summary-row' + (i === longestIdx ? ' is-longest' : '');
+
+    const wordWrap = document.createElement('div');
+    wordWrap.className = 'row-word-wrap';
+    const badge = document.createElement('span');
+    badge.className = 'status-pill ' + (item.status === 'correct' ? 'ok' : 'skip');
+    badge.textContent = t(item.status === 'correct' ? 'correct' : 'skip');
+    const wordSpan = document.createElement('span');
+    wordSpan.className = 'row-word';
+    wordSpan.textContent = item.word;
+    wordWrap.append(badge, wordSpan);
+
+    const track = document.createElement('div');
+    track.className = 'row-bar-track';
+    const fill = document.createElement('div');
+    fill.className = 'row-bar-fill ' + (item.status === 'correct' ? 'ok' : 'skip');
+    fill.style.width = Math.max(6, Math.round((item.durationMs / maxMs) * 100)) + '%';
+    track.append(fill);
+
+    const sec = document.createElement('span');
+    sec.className = 'row-sec';
+    sec.textContent = formatSec(item.durationMs);
+
+    row.append(wordWrap, track, sec);
+    list.append(row);
+  }
+}
+
+async function shareText(text) {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: t('appTitle'), text });
+      return;
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+  }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast(t('copied'));
+      return;
+    }
+  } catch {}
+  showToast(text.slice(0, 60));
+}
+
+function shareUrl() {
+  const url = location.protocol === 'file:' ? 'https://peterkuo.github.io/tilt-charades/' : location.origin + location.pathname;
+  shareText(`${t('appTitle')} — ${url}`);
+}
+
+function shareRecap() {
+  const skipped = played.length - correctCount;
+  const lines = [
+    `${t('appTitle')} (${t(MODE_META[prefs.mode].key)} · ${prefs.duration}s)`,
+    `${t('sumCorrect')}: ${correctCount} · ${t('sumSkipped')}: ${skipped}`
+  ];
+  if (played.length) {
+    const longest = played.reduce((a, b) => (b.durationMs > a.durationMs ? b : a), played[0]);
+    lines.push(`${t('longestTitle')}: ${longest.word} (${formatSec(longest.durationMs)})`);
+  }
+  const url = location.protocol === 'file:' ? 'https://peterkuo.github.io/tilt-charades/' : location.origin + location.pathname;
+  lines.push(url);
+  shareText(lines.join('\n'));
+}
+
+// ==================== EVENT WIRING ====================
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(STORAGE_LANG, choice);
+    else localStorage.removeItem(STORAGE_LANG);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('btnSound').addEventListener('click', () => {
+  prefs.sound = !prefs.sound;
+  savePrefs();
+  renderSoundButton();
+  if (prefs.sound) soundCountdown(false);
+});
+
+el('btnShareTop').addEventListener('click', shareUrl);
+el('btnShareSummary').addEventListener('click', shareRecap);
+
+el('help').addEventListener('click', () => {
+  el('customWordsInput').value = customToText(customWords);
+  el('customStatus').textContent = '';
+  renderCustomCount();
+  dialog.showModal();
+});
+
+for (const btn of document.querySelectorAll('#modeGroup .seg-btn')) {
+  btn.addEventListener('click', () => {
+    prefs.mode = btn.dataset.mode;
+    savePrefs();
+    renderModes();
+  });
+}
+
+for (const btn of document.querySelectorAll('#durationGroup .pill-btn')) {
+  btn.addEventListener('click', () => {
+    prefs.duration = Number(btn.dataset.duration) === 90 ? 90 : 60;
+    savePrefs();
+    renderControls();
+  });
+}
+
+for (const btn of document.querySelectorAll('#controlGroup .pill-btn')) {
+  btn.addEventListener('click', () => {
+    prefs.control = btn.dataset.control === 'touch' ? 'touch' : 'tilt';
+    savePrefs();
+    renderControls();
+    if (prefs.control === 'tilt' && sensorState === 'pending') bindOrientation();
+    renderSensorStatus();
+  });
+}
+
+el('btnSensorPerm').addEventListener('click', () => { requestMotionPermission(); });
+el('btnStart').addEventListener('click', () => { startFlow(); });
+el('btnCancelCountdown').addEventListener('click', cancelToSetup);
+el('btnEndRound').addEventListener('click', () => finishRound(false));
+
+el('zoneSkip').addEventListener('click', () => scoreCard('skip'));
+el('zoneCorrect').addEventListener('click', () => scoreCard('correct'));
+el('btnManualSkip').addEventListener('click', () => scoreCard('skip'));
+el('btnManualCorrect').addEventListener('click', () => scoreCard('correct'));
+
+el('btnPlayAgain').addEventListener('click', () => { startFlow(); });
+el('btnBackSetup').addEventListener('click', cancelToSetup);
+
+el('btnSaveCustom').addEventListener('click', () => {
+  const parsed = parseCustomText(el('customWordsInput').value);
+  saveCustomWords(parsed);
+  if (parsed.length) {
+    prefs.pack = 'custom';
+    savePrefs();
+  } else if (prefs.pack === 'custom') {
+    prefs.pack = 'mix';
+    savePrefs();
+  }
+  el('customStatus').textContent = parsed.length ? `${t('customSaved')} (${parsed.length})` : t('customCleared');
+  renderCustomCount();
+  renderPackGrid();
+});
+
+el('btnClearCustom').addEventListener('click', () => {
+  el('customWordsInput').value = '';
+  saveCustomWords([]);
+  if (prefs.pack === 'custom') {
+    prefs.pack = 'mix';
+    savePrefs();
+  }
+  el('customStatus').textContent = t('customCleared');
+  renderCustomCount();
+  renderPackGrid();
+});
+
+document.addEventListener('keydown', event => {
+  if (dialog.open) return;
+  const tag = event.target?.tagName;
+  if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+  if (roundState === 'countdown' && event.key === 'Escape') {
+    event.preventDefault();
+    cancelToSetup();
+    return;
+  }
+  if (roundState !== 'play') return;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'Enter') {
+    event.preventDefault();
+    if (!event.repeat) scoreCard('correct');
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === ' ') {
+    event.preventDefault();
+    if (!event.repeat) scoreCard('skip');
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    finishRound(false);
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && (roundState === 'countdown' || roundState === 'play')) {
+    requestWakeLock();
+  }
+});
+
+// Initialize sensor state & UI
+sensorState = detectInitialSensorState();
+if (sensorState === 'unsupported' && prefs.control === 'tilt') {
+  // Keep user preference displayed gracefully; show fallback status badge.
+  renderSensorStatus();
+}
+if (prefs.control === 'tilt' && sensorState === 'pending') {
+  bindOrientation();
+}
+translate();
+setScreen('setup');
+</script>
+</body>
+</html>
