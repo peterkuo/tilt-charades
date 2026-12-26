@@ -108,9 +108,9 @@ body.in-play .app-shell {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 4px 0 14px;
+  padding: 2px 0 10px;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .brand {
@@ -150,9 +150,9 @@ body.in-play .app-shell {
 }
 
 .icon-btn {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -175,7 +175,7 @@ body.in-play .app-shell {
 }
 
 #language {
-  height: 38px;
+  height: 44px;
   max-width: 96px;
   padding: 0 6px;
   border-radius: var(--radius-sm);
@@ -200,15 +200,15 @@ body.in-play .app-shell {
 
 /* ==================== SETUP SCREEN ==================== */
 .screen-setup {
-  gap: 16px;
-  padding-bottom: 12px;
+  gap: 10px;
+  padding-bottom: 8px;
 }
 
 .setup-section {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px;
+  padding: 10px 12px;
   box-shadow: var(--shadow-card);
 }
 
@@ -217,13 +217,13 @@ body.in-play .app-shell {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .section-head h2,
 .section-head h3 {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -232,7 +232,7 @@ body.in-play .app-shell {
 
 .meta-num {
   font-variant-numeric: tabular-nums;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--ink-muted);
   white-space: nowrap;
 }
@@ -240,13 +240,48 @@ body.in-play .app-shell {
 .pack-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 @media (min-width: 640px) {
   .pack-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
   }
+}
+
+.pack-card-wrap {
+  position: relative;
+  display: flex;
+}
+
+.pack-card-wrap .pack-card {
+  width: 100%;
+}
+
+.pack-edit-btn {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 2;
+}
+
+.pack-edit-btn:hover {
+  background: #ffffff;
+}
+
+.pack-card-wrap.has-edit .pack-card-top {
+  padding-inline-end: 34px;
 }
 
 .pack-card {
@@ -254,9 +289,9 @@ body.in-play .app-shell {
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 76px;
-  padding: 11px 12px;
+  gap: 4px;
+  min-height: 54px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg);
@@ -303,48 +338,78 @@ body.in-play .app-shell {
 }
 
 .pack-name {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .setup-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 10px;
 }
 
 @media (min-width: 720px) {
   .setup-grid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: stretch;
   }
 }
 
-.setup-side {
+.setup-compact-section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+}
+
+.compact-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 8px;
+  align-items: end;
+}
+
+@media (min-width: 720px) {
+  .compact-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+.compact-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.compact-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 .segmented-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .seg-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 46px;
-  padding: 8px 10px;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -358,31 +423,33 @@ body.in-play .app-shell {
 }
 
 .helper-line {
-  margin: 10px 0 0;
-  font-size: 0.82rem;
+  margin: 7px 0 0;
+  font-size: 0.78rem;
   color: var(--ink-muted);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .pill-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .pill-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 6px 6px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .pill-btn.active {
@@ -396,12 +463,12 @@ body.in-play .app-shell {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .sensor-pill {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--ink-muted);
   line-height: 1.3;
 }
@@ -417,13 +484,13 @@ body.in-play .app-shell {
 }
 
 .perm-btn {
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: 44px;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid var(--brass);
   background: var(--brass-soft);
   color: #5c3e08;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
@@ -431,18 +498,18 @@ body.in-play .app-shell {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
+  gap: 6px;
   margin-top: auto;
 }
 
 .btn-primary {
-  min-height: 56px;
-  padding: 12px 24px;
+  min-height: 52px;
+  padding: 10px 24px;
   border: 1px solid var(--slate);
   border-radius: var(--radius);
   background: var(--slate);
   color: #f8f6f0;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   display: inline-flex;
@@ -481,7 +548,7 @@ body.in-play .app-shell {
 }
 
 .btn-ghost {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -501,6 +568,12 @@ body.in-play .app-shell {
   text-align: center;
   font-size: 0.78rem;
   color: var(--ink-muted);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .key-hint {
+    display: none;
+  }
 }
 
 /* ==================== COUNTDOWN ==================== */
@@ -708,8 +781,9 @@ body.in-play .app-shell {
 }
 
 .hud-end-btn {
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -727,12 +801,13 @@ body.in-play .app-shell {
 .word-card {
   position: relative;
   flex: 1;
-  min-height: 280px;
+  min-height: 260px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 34px;
+  gap: 12px;
+  padding: 20px 30px 14px;
   border-radius: 22px;
   border: 2px solid var(--border-strong);
   background: linear-gradient(180deg, #fdfcf9 0%, #fbfaf6 49.5%, #f3f0e8 50.5%, #f1ede4 100%);
@@ -776,11 +851,12 @@ body.in-play .app-shell {
   position: relative;
   z-index: 2;
   width: 100%;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   text-align: center;
 }
 
@@ -828,17 +904,31 @@ body.in-play .app-shell {
   font-weight: 700;
 }
 
-/* Minimal tilt angle gauge */
-.tilt-gauge {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+/* Hold-to-arm prompt & minimal tilt angle gauge (in flex flow, never overlapping taboos) */
+.tilt-arm-hint {
+  position: relative;
   z-index: 2;
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--brass);
+  background: var(--brass-soft);
+  color: #5c3e08;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tilt-gauge {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 10px;
-  width: min(340px, 78%);
+  width: min(340px, 86%);
+  padding-top: 2px;
   pointer-events: none;
 }
 
@@ -1003,24 +1093,90 @@ body.in-play .app-shell {
 /* Landscape phone ultra-clean sizing */
 @media (max-height: 500px) and (orientation: landscape) {
   .word-card {
-    min-height: 190px;
-    padding: 18px 28px;
+    min-height: 180px;
+    padding: 12px 24px 10px;
+    gap: 8px;
+  }
+  .card-content {
+    gap: 8px;
   }
   .card-word {
-    font-size: clamp(2.4rem, 13vh, 6.2rem);
+    font-size: clamp(2.2rem, 12vh, 5.8rem);
   }
   .manual-btn {
-    min-height: 42px;
-  }
-  .tilt-gauge {
-    bottom: 8px;
+    min-height: 44px;
   }
 }
 
 /* ==================== SUMMARY SCREEN ==================== */
 .screen-summary {
-  gap: 14px;
+  gap: 12px;
   padding-bottom: 16px;
+}
+
+.relay-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  flex-wrap: wrap;
+}
+
+.relay-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.relay-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.relay-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.relay-chip.is-current {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.relay-reset-btn {
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.relay-reset-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
 }
 
 .summary-header {
@@ -1255,21 +1411,47 @@ body.in-play .app-shell {
   }
 }
 
-/* ==================== TOAST ==================== */
+/* ==================== TOAST (Top Layer popover-capable) ==================== */
 .toast {
   position: fixed;
-  bottom: max(20px, env(safe-area-inset-bottom, 0px));
-  left: 50%;
+  inset: auto auto max(20px, env(safe-area-inset-bottom, 0px)) 50%;
   transform: translateX(-50%);
+  margin: 0;
+  border: 0;
   z-index: 40;
-  padding: 9px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 9px 16px;
   border-radius: 999px;
   background: var(--slate);
   color: #f8f6f0;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
   pointer-events: none;
+}
+
+.toast.has-action {
+  pointer-events: auto;
+  padding: 6px 8px 6px 16px;
+}
+
+.toast-undo {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.toast-undo:hover {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 /* ==================== DIALOG ==================== */
@@ -1317,12 +1499,12 @@ dialog p {
 }
 
 #close {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg);
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   line-height: 1;
 }
 
@@ -1513,21 +1695,33 @@ dialog footer pre {
 /* ==================== SMALL PHONE POLISH ==================== */
 @media (max-width: 420px) {
   .topbar {
-    gap: 6px;
+    gap: 4px;
+  }
+  .topbar-actions {
+    gap: 4px;
   }
   .icon-btn {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
   }
   #language {
-    height: 34px;
-    max-width: 98px;
+    height: 44px;
+    max-width: 82px;
     padding: 0 4px 0 6px;
     font-size: 0.75rem;
   }
   .brand strong {
-    font-size: 0.96rem;
+    font-size: 0.94rem;
+  }
+  .compact-bar {
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
+    gap: 6px;
+  }
+  .pill-btn {
+    font-size: 0.78rem;
+    padding: 6px 4px;
+    gap: 4px;
   }
   .summary-row {
     grid-template-columns: minmax(0, 1.3fr) minmax(56px, 0.8fr) auto;
@@ -1599,41 +1793,38 @@ dialog footer pre {
               </button>
               <button type="button" class="seg-btn" data-mode="taboo" role="radio" aria-checked="false">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
-                <span data-text="modeTaboo">Dialect / Taboo</span>
+                <span data-text="modeTaboo">Taboo Words</span>
               </button>
             </div>
             <p id="modeHintText" class="helper-line" data-text="modeHintTalk">Describe without saying the word</p>
           </div>
 
-          <div class="setup-side">
-            <div class="setup-section">
-              <div class="section-head">
-                <h2 id="durationHeading" data-text="durationLabel">Round Time</h2>
+          <div class="setup-section setup-compact-section">
+            <div class="compact-bar">
+              <div class="compact-group compact-time">
+                <h2 id="durationHeading" class="compact-label" data-text="durationLabel">Round Time</h2>
+                <div id="durationGroup" class="pill-row" role="radiogroup" aria-labelledby="durationHeading">
+                  <button type="button" class="pill-btn active" data-duration="60" role="radio" aria-checked="true">60s</button>
+                  <button type="button" class="pill-btn" data-duration="90" role="radio" aria-checked="false">90s</button>
+                </div>
               </div>
-              <div id="durationGroup" class="pill-row" role="radiogroup" aria-labelledby="durationHeading">
-                <button type="button" class="pill-btn active" data-duration="60" role="radio" aria-checked="true">60s</button>
-                <button type="button" class="pill-btn" data-duration="90" role="radio" aria-checked="false">90s</button>
+              <div class="compact-group compact-control">
+                <h2 id="controlHeading" class="compact-label" data-text="controlLabel">Controls</h2>
+                <div id="controlGroup" class="pill-row" role="radiogroup" aria-labelledby="controlHeading">
+                  <button type="button" class="pill-btn active" data-control="tilt" role="radio" aria-checked="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 17h.01"/></svg>
+                    <span data-text="controlTilt">Motion Tilt</span>
+                  </button>
+                  <button type="button" class="pill-btn" data-control="touch" role="radio" aria-checked="false">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>
+                    <span data-text="controlTouch">Dual Touch</span>
+                  </button>
+                </div>
               </div>
             </div>
-
-            <div class="setup-section">
-              <div class="section-head">
-                <h2 id="controlHeading" data-text="controlLabel">Controls</h2>
-              </div>
-              <div id="controlGroup" class="pill-row" role="radiogroup" aria-labelledby="controlHeading">
-                <button type="button" class="pill-btn active" data-control="tilt" role="radio" aria-checked="true">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 17h.01"/></svg>
-                  <span data-text="controlTilt">Motion Tilt</span>
-                </button>
-                <button type="button" class="pill-btn" data-control="touch" role="radio" aria-checked="false">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>
-                  <span data-text="controlTouch">Dual Touch</span>
-                </button>
-              </div>
-              <div class="sensor-row">
-                <span id="sensorStatus" class="sensor-pill"></span>
-                <button id="btnSensorPerm" class="perm-btn" type="button" hidden data-text="enableMotion">Enable Motion</button>
-              </div>
+            <div class="sensor-row">
+              <span id="sensorStatus" class="sensor-pill"></span>
+              <button id="btnSensorPerm" class="perm-btn" type="button" hidden data-text="enableMotion">Enable Motion</button>
             </div>
           </div>
         </div>
@@ -1691,6 +1882,10 @@ dialog footer pre {
             <div id="cardTaboos" class="card-taboos" hidden></div>
           </div>
 
+          <div id="tiltArmHint" class="tilt-arm-hint" role="status" aria-live="polite" hidden>
+            <span data-text="holdUpright">Hold upright on forehead to start tilting</span>
+          </div>
+
           <div id="tiltGauge" class="tilt-gauge" aria-hidden="true" hidden>
             <span class="gauge-label gauge-up" data-text="skip">Skip</span>
             <div class="gauge-track">
@@ -1734,6 +1929,12 @@ dialog footer pre {
 
       <!-- ==================== SUMMARY ==================== -->
       <section id="screenSummary" class="screen screen-summary" hidden aria-labelledby="sumHeading">
+        <div id="relayBar" class="relay-bar" hidden>
+          <span class="relay-title" data-text="relayTitle">Session</span>
+          <div id="relayChips" class="relay-chips" dir="ltr"></div>
+          <button id="btnResetRelay" class="relay-reset-btn" type="button" data-text="relayReset">Reset</button>
+        </div>
+
         <div class="summary-header">
           <div>
             <h2 id="sumHeading" data-text="sumTitle">Round Complete</h2>
@@ -1789,7 +1990,10 @@ dialog footer pre {
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button id="toastUndo" class="toast-undo" type="button" hidden data-text="undo">Undo</button>
+  </div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog">
@@ -1843,7 +2047,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1898,11 +2102,11 @@ const messages = {
     "modeTalk": "Explain",
     "modeMime": "Silent Mime",
     "modeSfx": "Sound Only",
-    "modeTaboo": "Dialect / Taboo",
+    "modeTaboo": "Taboo Words",
     "modeHintTalk": "Describe without saying the word",
     "modeHintMime": "No talking — act it out",
     "modeHintSfx": "Sound effects & humming only",
-    "modeHintTaboo": "Avoid the listed keywords",
+    "modeHintTaboo": "Avoid the listed forbidden keywords",
     "durationLabel": "Round Time",
     "controlLabel": "Controls",
     "controlTilt": "Motion Tilt",
@@ -1941,7 +2145,16 @@ const messages = {
     "customSaved": "Custom deck saved",
     "customCleared": "Custom deck cleared",
     "howTitle": "How to Play",
-    "howText": "Hold your phone horizontally against your forehead facing friends. Nod forward (screen faces floor) when you get it right; tilt back (screen faces ceiling) to skip. Use Dual Touch on bumpy rides or devices without a gyroscope."
+    "howText": "Hold your phone horizontally against your forehead facing friends. Nod forward (screen faces floor) when you get it right; tilt back (screen faces ceiling) to skip. Use Dual Touch on bumpy rides or devices without a gyroscope.",
+    "holdUpright": "Hold upright on forehead to start tilting",
+    "sensorAutoTouch": "No gyroscope detected — switched to Dual Touch",
+    "poolReshuffled": "Full deck played — reshuffled",
+    "relayTitle": "Session",
+    "relayReset": "Reset",
+    "relayCleared": "Session scores reset",
+    "undo": "Undo",
+    "restored": "Restored",
+    "editCustom": "Edit custom deck"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2035,7 +2248,16 @@ const messages = {
     "customSaved": "已儲存自訂題庫",
     "customCleared": "已清除自訂題庫",
     "howTitle": "玩法說明",
-    "howText": "將手機橫向貼在額頭、螢幕朝向提示者。往前點頭（螢幕朝下）判為答對，往後仰（螢幕朝上）判為跳過。車上顛簸或裝置無陀螺儀時，切換「觸控雙區」點右半答對、左半跳過。"
+    "howText": "將手機橫向貼在額頭、螢幕朝向提示者。往前點頭（螢幕朝下）判為答對，往後仰（螢幕朝上）判為跳過。車上顛簸或裝置無陀螺儀時，切換「觸控雙區」點右半答對、左半跳過。",
+    "holdUpright": "請將手機立正貼額頭以啟動體感",
+    "sensorAutoTouch": "未偵測到陀螺儀，已自動切換為觸控雙區",
+    "poolReshuffled": "本題庫已玩完一輪，重新洗牌",
+    "relayTitle": "本場接力",
+    "relayReset": "重置",
+    "relayCleared": "已重置本場紀錄",
+    "undo": "復原",
+    "restored": "已復原",
+    "editCustom": "編輯自訂題庫"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2129,7 +2351,16 @@ const messages = {
     "customSaved": "已保存自定义题库",
     "customCleared": "已清除自定义题库",
     "howTitle": "玩法说明",
-    "howText": "将手机横向贴在额头、屏幕朝向提示者。往前点头（屏幕朝下）判为答对，往后仰（屏幕朝上）判为跳过。颠簸或无陀螺仪时请使用“触控双区”。"
+    "howText": "将手机横向贴在额头、屏幕朝向提示者。往前点头（屏幕朝下）判为答对，往后仰（屏幕朝上）判为跳过。颠簸或无陀螺仪时请使用“触控双区”。",
+    "holdUpright": "请将手机立正贴额头以启动体感",
+    "sensorAutoTouch": "未检测到陀螺仪，已自动切换为触控双区",
+    "poolReshuffled": "本题库已玩完一轮，重新洗牌",
+    "relayTitle": "本场接力",
+    "relayReset": "重置",
+    "relayCleared": "已重置本场记录",
+    "undo": "撤销",
+    "restored": "已恢复",
+    "editCustom": "编辑自定义题库"
   },
   "ja": {
     "name": "日本語",
@@ -2223,7 +2454,16 @@ const messages = {
     "customSaved": "保存しました",
     "customCleared": "消去しました",
     "howTitle": "遊び方",
-    "howText": "スマホを横向きにしておでこに当てます。前に倒すと正解、後ろに倒すとパス。タッチ2分割では右で正解、左でパスです。"
+    "howText": "スマホを横向きにしておでこに当てます。前に倒すと正解、後ろに倒すとパス。タッチ2分割では右で正解、左でパスです。",
+    "holdUpright": "おでこに垂直に当てて開始",
+    "sensorAutoTouch": "ジャイロ未検出のためタッチ操作に切替",
+    "poolReshuffled": "1周完了・シャッフルしました",
+    "relayTitle": "ラウンド記録",
+    "relayReset": "リセット",
+    "relayCleared": "記録をリセットしました",
+    "undo": "元に戻す",
+    "restored": "元に戻しました",
+    "editCustom": "自作お題を編集"
   },
   "ko": {
     "name": "한국어",
@@ -2317,7 +2557,16 @@ const messages = {
     "customSaved": "저장됨",
     "customCleared": "초기화됨",
     "howTitle": "게임 방법",
-    "howText": "휴대폰을 가로로 이마에 대세요. 앞으로 숙이면 정답, 뒤로 젖히면 패스입니다. 터치 모드에서는 오른쪽이 정답, 왼쪽이 패스입니다."
+    "howText": "휴대폰을 가로로 이마에 대세요. 앞으로 숙이면 정답, 뒤로 젖히면 패스입니다. 터치 모드에서는 오른쪽이 정답, 왼쪽이 패스입니다.",
+    "holdUpright": "이마에 수직으로 대면 기울기 시작",
+    "sensorAutoTouch": "자이로 미감지 — 터치 모드로 전환됨",
+    "poolReshuffled": "한 바퀴 완료 — 다시 섞었습니다",
+    "relayTitle": "세션 기록",
+    "relayReset": "초기화",
+    "relayCleared": "세션 기록을 초기화했습니다",
+    "undo": "실행 취소",
+    "restored": "복원됨",
+    "editCustom": "직접 만든 덱 편집"
   },
   "es": {
     "name": "Español",
@@ -2411,7 +2660,16 @@ const messages = {
     "customSaved": "Guardado",
     "customCleared": "Borrado",
     "howTitle": "Cómo jugar",
-    "howText": "Pon el teléfono en horizontal en la frente. Inclina hacia delante para acertar y hacia atrás para pasar. Usa Táctil doble si no hay giroscopio."
+    "howText": "Pon el teléfono en horizontal en la frente. Inclina hacia delante para acertar y hacia atrás para pasar. Usa Táctil doble si no hay giroscopio.",
+    "holdUpright": "Sostén vertical en la frente para activar",
+    "sensorAutoTouch": "Sin giroscopio — cambiado a toque doble",
+    "poolReshuffled": "Mazo completo jugado — barajado",
+    "relayTitle": "Sesión",
+    "relayReset": "Reiniciar",
+    "relayCleared": "Puntajes de sesión reiniciados",
+    "undo": "Deshacer",
+    "restored": "Restaurado",
+    "editCustom": "Editar mazo propio"
   },
   "pt": {
     "name": "Português",
@@ -2505,7 +2763,16 @@ const messages = {
     "customSaved": "Salvo",
     "customCleared": "Limpo",
     "howTitle": "Como jogar",
-    "howText": "Segure o celular na testa na horizontal. Incline para baixo para acertar e para cima para pular."
+    "howText": "Segure o celular na testa na horizontal. Incline para baixo para acertar e para cima para pular.",
+    "holdUpright": "Segure na vertical na testa para ativar",
+    "sensorAutoTouch": "Sem giroscópio — alternado para toque duplo",
+    "poolReshuffled": "Baralho completo jogado — embaralhado",
+    "relayTitle": "Sessão",
+    "relayReset": "Zerar",
+    "relayCleared": "Placar da sessão zerado",
+    "undo": "Desfazer",
+    "restored": "Restaurado",
+    "editCustom": "Editar baralho próprio"
   },
   "fr": {
     "name": "Français",
@@ -2599,7 +2866,16 @@ const messages = {
     "customSaved": "Enregistré",
     "customCleared": "Effacé",
     "howTitle": "Règles",
-    "howText": "Tenez le téléphone sur le front à l’horizontale. Penchez vers le bas pour valider, vers le haut pour passer."
+    "howText": "Tenez le téléphone sur le front à l’horizontale. Penchez vers le bas pour valider, vers le haut pour passer.",
+    "holdUpright": "Tenez droit sur le front pour activer",
+    "sensorAutoTouch": "Aucun gyroscope — mode tactile activé",
+    "poolReshuffled": "Paquet terminé — remélangé",
+    "relayTitle": "Session",
+    "relayReset": "Réinitialiser",
+    "relayCleared": "Scores de session réinitialisés",
+    "undo": "Annuler",
+    "restored": "Restauré",
+    "editCustom": "Modifier le paquet"
   },
   "de": {
     "name": "Deutsch",
@@ -2693,7 +2969,16 @@ const messages = {
     "customSaved": "Gespeichert",
     "customCleared": "Gelöscht",
     "howTitle": "Anleitung",
-    "howText": "Handy quer an die Stirn halten. Nach vorn nicken für Richtig, nach hinten für Weiter."
+    "howText": "Handy quer an die Stirn halten. Nach vorn nicken für Richtig, nach hinten für Weiter.",
+    "holdUpright": "Aufrecht an die Stirn halten zum Starten",
+    "sensorAutoTouch": "Kein Gyroskop — auf Touch gewechselt",
+    "poolReshuffled": "Alle Karten gespielt — neu gemischt",
+    "relayTitle": "Sitzung",
+    "relayReset": "Zurücksetzen",
+    "relayCleared": "Sitzungspunkte zurückgesetzt",
+    "undo": "Rückgängig",
+    "restored": "Wiederhergestellt",
+    "editCustom": "Eigenes Deck bearbeiten"
   },
   "it": {
     "name": "Italiano",
@@ -2787,7 +3072,16 @@ const messages = {
     "customSaved": "Salvato",
     "customCleared": "Azzerato",
     "howTitle": "Come giocare",
-    "howText": "Tieni il telefono orizzontale sulla fronte. Inclina avanti per giusto, indietro per saltare."
+    "howText": "Tieni il telefono orizzontale sulla fronte. Inclina avanti per giusto, indietro per saltare.",
+    "holdUpright": "Tieni verticale sulla fronte per attivare",
+    "sensorAutoTouch": "Nessun giroscopio — passato al tocco",
+    "poolReshuffled": "Mazzo completato — rimescolato",
+    "relayTitle": "Sessione",
+    "relayReset": "Azzera",
+    "relayCleared": "Punteggi sessione azzerati",
+    "undo": "Annulla",
+    "restored": "Ripristinato",
+    "editCustom": "Modifica mazzo"
   },
   "ru": {
     "name": "Русский",
@@ -2881,7 +3175,16 @@ const messages = {
     "customSaved": "Сохранено",
     "customCleared": "Очищено",
     "howTitle": "Как играть",
-    "howText": "Держите телефон горизонтально у лба. Наклон вперёд — верно, назад — пропуск."
+    "howText": "Держите телефон горизонтально у лба. Наклон вперёд — верно, назад — пропуск.",
+    "holdUpright": "Держите вертикально у лба для старта",
+    "sensorAutoTouch": "Нет гироскопа — включён сенсорный режим",
+    "poolReshuffled": "Колода пройдена — перемешано заново",
+    "relayTitle": "Сессия",
+    "relayReset": "Сброс",
+    "relayCleared": "Счёт сессии сброшен",
+    "undo": "Отменить",
+    "restored": "Восстановлено",
+    "editCustom": "Редактировать колоду"
   },
   "tr": {
     "name": "Türkçe",
@@ -2975,7 +3278,16 @@ const messages = {
     "customSaved": "Kaydedildi",
     "customCleared": "Temizlendi",
     "howTitle": "Nasıl oynanır",
-    "howText": "Telefonu yatay alnınıza tutun. Öne eğmek doğru, arkaya eğmek pas sayılır."
+    "howText": "Telefonu yatay alnınıza tutun. Öne eğmek doğru, arkaya eğmek pas sayılır.",
+    "holdUpright": "Başlamak için alında dik tutun",
+    "sensorAutoTouch": "Jiroskop yok — dokunmatik moda geçildi",
+    "poolReshuffled": "Deste bitti — yeniden karıştırıldı",
+    "relayTitle": "Oturum",
+    "relayReset": "Sıfırla",
+    "relayCleared": "Oturum puanları sıfırlandı",
+    "undo": "Geri al",
+    "restored": "Geri yüklendi",
+    "editCustom": "Özel desteyi düzenle"
   },
   "ar": {
     "name": "العربية",
@@ -3069,7 +3381,16 @@ const messages = {
     "customSaved": "تم الحفظ",
     "customCleared": "تم المسح",
     "howTitle": "طريقة اللعب",
-    "howText": "ضع الهاتف أفقيًا على جبهتك. أمل للأمام للإجابة الصحيحة وللخلف للتخطي."
+    "howText": "ضع الهاتف أفقيًا على جبهتك. أمل للأمام للإجابة الصحيحة وللخلف للتخطي.",
+    "holdUpright": "أمسك الهاتف عمودياً على الجبهة للبدء",
+    "sensorAutoTouch": "لا يوجد جيروسكوب — تم التبديل للمس",
+    "poolReshuffled": "اكتملت المجموعة — أُعيد الخلط",
+    "relayTitle": "الجلسة",
+    "relayReset": "إعادة ضبط",
+    "relayCleared": "تمت إعادة ضبط نقاط الجلسة",
+    "undo": "تراجع",
+    "restored": "تمت الاستعادة",
+    "editCustom": "تعديل المجموعة المخصصة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3163,7 +3484,16 @@ const messages = {
     "customSaved": "सहेजा गया",
     "customCleared": "हटाया गया",
     "howTitle": "कैसे खेलें",
-    "howText": "फ़ोन को आड़ा माथे पर रखें। आगे झुकें = सही, पीछे = छोड़ें।"
+    "howText": "फ़ोन को आड़ा माथे पर रखें। आगे झुकें = सही, पीछे = छोड़ें।",
+    "holdUpright": "शुरू करने के लिए माथे पर सीधा पकड़ें",
+    "sensorAutoTouch": "जायरोस्कोप नहीं — टच मोड चालू",
+    "poolReshuffled": "पूरा डेक खेला गया — फिर से फेंट दिया",
+    "relayTitle": "सत्र",
+    "relayReset": "रीसेट",
+    "relayCleared": "सत्र स्कोर रीसेट हो गया",
+    "undo": "पूर्ववत",
+    "restored": "पुनर्स्थापित",
+    "editCustom": "कस्टम डेक संपादित करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -3257,7 +3587,16 @@ const messages = {
     "customSaved": "সংরক্ষিত",
     "customCleared": "মুছে ফেলা হয়েছে",
     "howTitle": "খেলার নিয়ম",
-    "howText": "ফোন আড়াআড়ি কপালে ধরুন। সামনে ঝুঁকলে সঠিক, পেছনে স্কিপ।"
+    "howText": "ফোন আড়াআড়ি কপালে ধরুন। সামনে ঝুঁকলে সঠিক, পেছনে স্কিপ।",
+    "holdUpright": "শুরু করতে কপালে সোজা ধরে রাখুন",
+    "sensorAutoTouch": "জাইরোস্কোপ নেই — টাচ মোড চালু",
+    "poolReshuffled": "সব কার্ড খেলা শেষ — আবার শাফল করা হলো",
+    "relayTitle": "সেশন",
+    "relayReset": "রিসেট",
+    "relayCleared": "সেশন স্কোর রিসেট হয়েছে",
+    "undo": "পূর্বাবস্থায়",
+    "restored": "পুনরুদ্ধার হয়েছে",
+    "editCustom": "কাস্টম ডেক সম্পাদনা"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3351,7 +3690,16 @@ const messages = {
     "customSaved": "Tersimpan",
     "customCleared": "Dihapus",
     "howTitle": "Cara main",
-    "howText": "Letakkan ponsel mendatar di dahi. Miring ke depan = benar, ke belakang = lewati."
+    "howText": "Letakkan ponsel mendatar di dahi. Miring ke depan = benar, ke belakang = lewati.",
+    "holdUpright": "Pegang tegak di dahi untuk mulai",
+    "sensorAutoTouch": "Tanpa giroskop — beralih ke sentuh ganda",
+    "poolReshuffled": "Semua kartu selesai — dikocok ulang",
+    "relayTitle": "Sesi",
+    "relayReset": "Reset",
+    "relayCleared": "Skor sesi direset",
+    "undo": "Urungkan",
+    "restored": "Dipulihkan",
+    "editCustom": "Edit dek kustom"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3445,7 +3793,16 @@ const messages = {
     "customSaved": "Đã lưu",
     "customCleared": "Đã xóa",
     "howTitle": "Cách chơi",
-    "howText": "Đặt máy ngang trên trán. Cúi xuống là đúng, ngửa lên là bỏ qua."
+    "howText": "Đặt máy ngang trên trán. Cúi xuống là đúng, ngửa lên là bỏ qua.",
+    "holdUpright": "Giữ thẳng đứng trên trán để bắt đầu",
+    "sensorAutoTouch": "Không có con quay — chuyển sang chạm đôi",
+    "poolReshuffled": "Đã chơi hết bộ từ — xáo trộn lại",
+    "relayTitle": "Phiên chơi",
+    "relayReset": "Đặt lại",
+    "relayCleared": "Đã đặt lại điểm phiên",
+    "undo": "Hoàn tác",
+    "restored": "Đã khôi phục",
+    "editCustom": "Sửa bộ từ riêng"
   },
   "th": {
     "name": "ไทย",
@@ -3539,7 +3896,16 @@ const messages = {
     "customSaved": "บันทึกแล้ว",
     "customCleared": "ล้างแล้ว",
     "howTitle": "วิธีเล่น",
-    "howText": "ถือมือถือแนวนอนบนหน้าผาก ก้มลง = ถูก เงยขึ้น = ข้าม"
+    "howText": "ถือมือถือแนวนอนบนหน้าผาก ก้มลง = ถูก เงยขึ้น = ข้าม",
+    "holdUpright": "ถือแนวตั้งบนหน้าผากเพื่อเริ่มเอียง",
+    "sensorAutoTouch": "ไม่พบไจโรสโคป — สลับเป็นโหมดแตะ",
+    "poolReshuffled": "เล่นครบชุดแล้ว — สับไพ่ใหม่",
+    "relayTitle": "รอบนี้",
+    "relayReset": "รีเซ็ต",
+    "relayCleared": "รีเซ็ตคะแนนรอบนี้แล้ว",
+    "undo": "เลิกทำ",
+    "restored": "กู้คืนแล้ว",
+    "editCustom": "แก้ไขชุดคำเอง"
   }
 };
 
@@ -4035,18 +4401,22 @@ let sensorWatchTimer = null;
 let smoothTilt = 0;
 let hasTiltSample = false;
 let tiltArmed = true;
+let awaitingTiltLevel = false;
 let activeControl = 'tilt';
 
 let audioCtx = null;
 let wakeLock = null;
 let toastTimer = null;
+let toastUndoAction = null;
 let countdownTimer = null;
 let tickTimer = null;
 let rafId = null;
 let feedbackTimer = null;
 
-let deck = [];
-let deckIndex = 0;
+const sessionPools = new Map();
+let sessionRounds = [];
+let activePackId = 'mix';
+let activePackLang = 'en';
 let currentCard = null;
 let cardStartedAt = 0;
 let roundEndAt = 0;
@@ -4138,12 +4508,35 @@ function customToText(list) {
   return list.map(item => [item.word, ...(item.taboos || [])].join(' / ')).join('\n');
 }
 
-function showToast(msg) {
+function hideToast() {
   const node = el('toast');
-  node.textContent = msg;
-  node.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+  toastTimer = null;
+  toastUndoAction = null;
+  el('toastUndo').hidden = true;
+  node.classList.remove('has-action');
+  if (typeof node.hidePopover === 'function') {
+    try { node.hidePopover(); } catch {}
+  }
+  node.hidden = true;
+}
+
+function showToast(msg, opts = null) {
+  const node = el('toast');
+  const msgEl = el('toastMsg');
+  const undoBtn = el('toastUndo');
+  msgEl.textContent = msg;
+  const hasUndo = Boolean(opts && typeof opts.onUndo === 'function');
+  toastUndoAction = hasUndo ? opts.onUndo : null;
+  undoBtn.hidden = !hasUndo;
+  undoBtn.textContent = opts?.undoLabel || t('undo');
+  node.classList.toggle('has-action', hasUndo);
+  node.hidden = false;
+  if (typeof node.showPopover === 'function') {
+    try { node.showPopover(); } catch {}
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, hasUndo ? 4500 : 2100);
 }
 
 // ==================== PURE WEBAUDIO SYNTHESIS ====================
@@ -4253,6 +4646,12 @@ function computeForeheadTilt(event) {
   return Math.asin(zn) * 180 / Math.PI;
 }
 
+function updateTiltArmHint() {
+  const hint = el('tiltArmHint');
+  if (!hint) return;
+  hint.hidden = !(roundState === 'play' && activeControl === 'tilt' && awaitingTiltLevel);
+}
+
 function handleOrientation(event) {
   const deg = computeForeheadTilt(event);
   if (deg === null) return;
@@ -4264,6 +4663,11 @@ function handleOrientation(event) {
       renderSensorStatus();
       if (roundState === 'play' && prefs.control === 'tilt') applyPlayControlLayout();
     }
+    if (roundState === 'play' && activeControl === 'tilt' && Math.abs(deg) > 16) {
+      tiltArmed = false;
+      awaitingTiltLevel = true;
+      updateTiltArmHint();
+    }
   } else {
     smoothTilt = smoothTilt * 0.72 + deg * 0.28;
   }
@@ -4271,7 +4675,13 @@ function handleOrientation(event) {
     updateTiltGauge(smoothTilt);
     if (inFeedback) return;
     if (!tiltArmed) {
-      if (Math.abs(smoothTilt) <= 16) tiltArmed = true;
+      if (Math.abs(smoothTilt) <= 16) {
+        tiltArmed = true;
+        if (awaitingTiltLevel) {
+          awaitingTiltLevel = false;
+          updateTiltArmHint();
+        }
+      }
       return;
     }
     if (smoothTilt <= -32) {
@@ -4417,6 +4827,14 @@ function renderSoundButton() {
   el('btnSound').setAttribute('aria-label', t(prefs.sound ? 'soundOn' : 'soundOff'));
 }
 
+function openCustomEditor() {
+  el('customWordsInput').value = customToText(customWords);
+  el('customStatus').textContent = '';
+  renderCustomCount();
+  dialog.showModal();
+  el('customWordsInput').focus();
+}
+
 function renderPackGrid() {
   const grid = el('packGrid');
   const lang = currentLang();
@@ -4442,18 +4860,28 @@ function renderPackGrid() {
     btn.querySelector('.pack-name').textContent = t(meta.key);
     btn.addEventListener('click', () => {
       if (id === 'custom' && !customWords.length) {
-        el('customWordsInput').value = '';
-        el('customStatus').textContent = '';
-        renderCustomCount();
-        dialog.showModal();
-        el('customWordsInput').focus();
+        openCustomEditor();
         return;
       }
       prefs.pack = id;
       savePrefs();
       renderPackGrid();
     });
-    grid.append(btn);
+
+    if (id === 'custom' && customWords.length > 0) {
+      const wrap = document.createElement('div');
+      wrap.className = 'pack-card-wrap has-edit';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'pack-edit-btn';
+      editBtn.setAttribute('aria-label', t('editCustom'));
+      editBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      editBtn.addEventListener('click', openCustomEditor);
+      wrap.append(btn, editBtn);
+      grid.append(wrap);
+    } else {
+      grid.append(btn);
+    }
   }
 }
 
@@ -4512,17 +4940,31 @@ function shuffle(arr) {
   return copy;
 }
 
-function nextCardFromDeck() {
-  if (!deck.length) return null;
-  if (deckIndex >= deck.length) {
-    const lastWord = currentCard?.word;
-    deck = shuffle(deck);
-    if (deck.length > 1 && deck[0].word === lastWord) {
-      [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
-    }
-    deckIndex = 0;
+function clearCustomPool() {
+  for (const key of sessionPools.keys()) {
+    if (key.endsWith(':custom')) sessionPools.delete(key);
   }
-  return deck[deckIndex++];
+}
+
+function nextCardFromDeck() {
+  const items = getPackItems(activePackId, activePackLang, customWords);
+  if (!items.length) return null;
+  const key = `${activePackLang}:${activePackId}`;
+  let pool = sessionPools.get(key);
+  if (!pool) {
+    pool = { queue: shuffle(items), cycled: false };
+    sessionPools.set(key, pool);
+  }
+  if (!pool.queue.length) {
+    const fresh = shuffle(items);
+    if (fresh.length > 1 && currentCard && fresh[fresh.length - 1].word === currentCard.word) {
+      [fresh[0], fresh[fresh.length - 1]] = [fresh[fresh.length - 1], fresh[0]];
+    }
+    pool.queue = fresh;
+    if (pool.cycled) showToast(t('poolReshuffled'));
+  }
+  pool.cycled = true;
+  return pool.queue.pop();
 }
 
 function renderCard(card) {
@@ -4594,12 +5036,13 @@ async function startFlow() {
     activeControl = 'touch';
   }
 
-  deck = shuffle(items);
-  deckIndex = 0;
+  activePackId = prefs.pack;
+  activePackLang = currentLang();
   played = [];
   correctCount = 0;
   inFeedback = false;
-  tiltArmed = true;
+  tiltArmed = false;
+  awaitingTiltLevel = false;
 
   requestWakeLock();
   updateActiveModeBadges();
@@ -4629,8 +5072,20 @@ function beginRound() {
   el('playScore').textContent = '0';
   el('wordCard').classList.remove('fb-correct', 'fb-skip');
   el('cardFeedback').hidden = true;
+
+  // Hold-to-arm safety gate: if the phone is still tilted (>16 deg) after countdown,
+  // wait until the player holds it upright on their forehead before arming tilt triggers.
+  if (activeControl === 'tilt' && hasTiltSample && Math.abs(smoothTilt) > 16) {
+    tiltArmed = false;
+    awaitingTiltLevel = true;
+  } else {
+    tiltArmed = true;
+    awaitingTiltLevel = false;
+  }
+
   applyPlayControlLayout();
   setScreen('play');
+  updateTiltArmHint();
 
   // If Tilt mode was selected but no sensor data arrives quickly (desktop/sensorless), fall back gracefully.
   if (activeControl === 'tilt' && !hasTiltSample) {
@@ -4639,8 +5094,11 @@ function beginRound() {
       if (roundState === 'play' && !hasTiltSample && activeControl === 'tilt') {
         sensorState = 'unsupported';
         activeControl = 'touch';
+        awaitingTiltLevel = false;
+        updateTiltArmHint();
         applyPlayControlLayout();
         renderSensorStatus();
+        showToast(t('sensorAutoTouch'));
       }
     }, 1400);
   }
@@ -4725,9 +5183,12 @@ function finishRound(playAudio = true) {
   clearTimers();
   releaseWakeLock();
   inFeedback = false;
+  awaitingTiltLevel = false;
+  updateTiltArmHint();
   el('wordCard').classList.remove('fb-correct', 'fb-skip');
   el('cardFeedback').hidden = true;
   if (playAudio) soundEnd();
+  sessionRounds.push({ correct: correctCount, total: played.length, pack: prefs.pack });
   renderSummary();
   setScreen('summary');
 }
@@ -4736,6 +5197,8 @@ function cancelToSetup() {
   clearTimers();
   releaseWakeLock();
   inFeedback = false;
+  awaitingTiltLevel = false;
+  updateTiltArmHint();
   el('wordCard').classList.remove('fb-correct', 'fb-skip');
   el('cardFeedback').hidden = true;
   renderPackGrid();
@@ -4743,11 +5206,31 @@ function cancelToSetup() {
   setScreen('setup');
 }
 
+function renderRelayBar() {
+  const bar = el('relayBar');
+  const chips = el('relayChips');
+  if (!bar || !chips) return;
+  if (!sessionRounds.length) {
+    bar.hidden = true;
+    chips.replaceChildren();
+    return;
+  }
+  bar.hidden = false;
+  chips.replaceChildren();
+  for (let i = 0; i < sessionRounds.length; i++) {
+    const chip = document.createElement('span');
+    chip.className = 'relay-chip' + (i === sessionRounds.length - 1 ? ' is-current' : '');
+    chip.textContent = `R${i + 1}: ${sessionRounds[i].correct}`;
+    chips.append(chip);
+  }
+}
+
 function formatSec(ms) {
   return (ms / 1000).toFixed(1) + 's';
 }
 
 function renderSummary() {
+  renderRelayBar();
   const skipped = played.length - correctCount;
   el('sumCorrect').textContent = String(correctCount);
   el('sumSkipped').textContent = String(skipped);
@@ -4929,9 +5412,30 @@ el('btnManualCorrect').addEventListener('click', () => scoreCard('correct'));
 el('btnPlayAgain').addEventListener('click', () => { startFlow(); });
 el('btnBackSetup').addEventListener('click', cancelToSetup);
 
+el('btnResetRelay').addEventListener('click', () => {
+  if (!sessionRounds.length) return;
+  const prev = sessionRounds.slice();
+  sessionRounds = [];
+  renderRelayBar();
+  showToast(t('relayCleared'), {
+    onUndo: () => {
+      sessionRounds = prev;
+      renderRelayBar();
+      showToast(t('restored'));
+    }
+  });
+});
+
+el('toastUndo').addEventListener('click', () => {
+  const fn = toastUndoAction;
+  hideToast();
+  if (typeof fn === 'function') fn();
+});
+
 el('btnSaveCustom').addEventListener('click', () => {
   const parsed = parseCustomText(el('customWordsInput').value);
   saveCustomWords(parsed);
+  clearCustomPool();
   if (parsed.length) {
     prefs.pack = 'custom';
     savePrefs();
@@ -4945,8 +5449,11 @@ el('btnSaveCustom').addEventListener('click', () => {
 });
 
 el('btnClearCustom').addEventListener('click', () => {
+  const prevWords = customWords.slice();
+  const prevPack = prefs.pack;
   el('customWordsInput').value = '';
   saveCustomWords([]);
+  clearCustomPool();
   if (prefs.pack === 'custom') {
     prefs.pack = 'mix';
     savePrefs();
@@ -4954,6 +5461,23 @@ el('btnClearCustom').addEventListener('click', () => {
   el('customStatus').textContent = t('customCleared');
   renderCustomCount();
   renderPackGrid();
+  if (prevWords.length) {
+    showToast(t('customCleared'), {
+      onUndo: () => {
+        saveCustomWords(prevWords);
+        clearCustomPool();
+        if (prevPack === 'custom') {
+          prefs.pack = 'custom';
+          savePrefs();
+        }
+        el('customWordsInput').value = customToText(customWords);
+        el('customStatus').textContent = `${t('customSaved')} (${customWords.length})`;
+        renderCustomCount();
+        renderPackGrid();
+        showToast(t('restored'));
+      }
+    });
+  }
 });
 
 document.addEventListener('keydown', event => {

@@ -390,3 +390,22 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('hold-to-arm tilt gate, session non-repeating pool, relay bar and 44px touch targets', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  // Hold-to-arm after countdown + toast on sensor fallback
+  assert.match(js, /hasTiltSample\s*&&\s*Math\.abs\(smoothTilt\)\s*>\s*16[\s\S]*?tiltArmed\s*=\s*false/);
+  assert.match(js, /showToast\(t\('sensorAutoTouch'\)\)/);
+  // Session non-repeating pool + reshuffle toast
+  assert.match(js, /const sessionPools = new Map\(\)/);
+  assert.match(js, /showToast\(t\('poolReshuffled'\)\)/);
+  // Relay scoreboard + Top Layer popover toast
+  assert.match(html, /id="relayBar"/);
+  assert.match(html, /id="toast"[^>]*popover="manual"/);
+  // Non-absolute tilt-gauge & 44px touch targets
+  assert.doesNotMatch(css, /\.tilt-gauge\s*\{[^}]*position:\s*absolute/);
+  assert.match(css, /\.icon-btn\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
+  assert.match(css, /#close\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
+});

@@ -2,7 +2,7 @@
 
 [Open Tilt Charades](https://peterkuo.github.io/tilt-charades/) · [App directory](https://peterkuo.github.io/webApps/)
 
-> **Status: `v001 · Beta`** — playable first release ready for party testing.
+> **Status: `v002 · Beta`** — playable release with hold-to-arm tilt safety, non-repeating session pools, compact mobile setup, and relay scoreboard.
 
 An offline-first forehead tilt guessing game built like a minimalist split-flap card machine. Zero ads, zero sign-up, zero external runtime CDNs, and 100% client-side. Hold your phone horizontally against your forehead, nod forward to score, tilt back to skip — or switch to dual-zone touch mode for bumpy rides and sensorless devices.
 

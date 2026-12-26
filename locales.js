@@ -50,11 +50,11 @@ const messages = {
     "modeTalk": "Explain",
     "modeMime": "Silent Mime",
     "modeSfx": "Sound Only",
-    "modeTaboo": "Dialect / Taboo",
+    "modeTaboo": "Taboo Words",
     "modeHintTalk": "Describe without saying the word",
     "modeHintMime": "No talking — act it out",
     "modeHintSfx": "Sound effects & humming only",
-    "modeHintTaboo": "Avoid the listed keywords",
+    "modeHintTaboo": "Avoid the listed forbidden keywords",
     "durationLabel": "Round Time",
     "controlLabel": "Controls",
     "controlTilt": "Motion Tilt",
@@ -93,7 +93,16 @@ const messages = {
     "customSaved": "Custom deck saved",
     "customCleared": "Custom deck cleared",
     "howTitle": "How to Play",
-    "howText": "Hold your phone horizontally against your forehead facing friends. Nod forward (screen faces floor) when you get it right; tilt back (screen faces ceiling) to skip. Use Dual Touch on bumpy rides or devices without a gyroscope."
+    "howText": "Hold your phone horizontally against your forehead facing friends. Nod forward (screen faces floor) when you get it right; tilt back (screen faces ceiling) to skip. Use Dual Touch on bumpy rides or devices without a gyroscope.",
+    "holdUpright": "Hold upright on forehead to start tilting",
+    "sensorAutoTouch": "No gyroscope detected — switched to Dual Touch",
+    "poolReshuffled": "Full deck played — reshuffled",
+    "relayTitle": "Session",
+    "relayReset": "Reset",
+    "relayCleared": "Session scores reset",
+    "undo": "Undo",
+    "restored": "Restored",
+    "editCustom": "Edit custom deck"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -187,7 +196,16 @@ const messages = {
     "customSaved": "已儲存自訂題庫",
     "customCleared": "已清除自訂題庫",
     "howTitle": "玩法說明",
-    "howText": "將手機橫向貼在額頭、螢幕朝向提示者。往前點頭（螢幕朝下）判為答對，往後仰（螢幕朝上）判為跳過。車上顛簸或裝置無陀螺儀時，切換「觸控雙區」點右半答對、左半跳過。"
+    "howText": "將手機橫向貼在額頭、螢幕朝向提示者。往前點頭（螢幕朝下）判為答對，往後仰（螢幕朝上）判為跳過。車上顛簸或裝置無陀螺儀時，切換「觸控雙區」點右半答對、左半跳過。",
+    "holdUpright": "請將手機立正貼額頭以啟動體感",
+    "sensorAutoTouch": "未偵測到陀螺儀，已自動切換為觸控雙區",
+    "poolReshuffled": "本題庫已玩完一輪，重新洗牌",
+    "relayTitle": "本場接力",
+    "relayReset": "重置",
+    "relayCleared": "已重置本場紀錄",
+    "undo": "復原",
+    "restored": "已復原",
+    "editCustom": "編輯自訂題庫"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -281,7 +299,16 @@ const messages = {
     "customSaved": "已保存自定义题库",
     "customCleared": "已清除自定义题库",
     "howTitle": "玩法说明",
-    "howText": "将手机横向贴在额头、屏幕朝向提示者。往前点头（屏幕朝下）判为答对，往后仰（屏幕朝上）判为跳过。颠簸或无陀螺仪时请使用“触控双区”。"
+    "howText": "将手机横向贴在额头、屏幕朝向提示者。往前点头（屏幕朝下）判为答对，往后仰（屏幕朝上）判为跳过。颠簸或无陀螺仪时请使用“触控双区”。",
+    "holdUpright": "请将手机立正贴额头以启动体感",
+    "sensorAutoTouch": "未检测到陀螺仪，已自动切换为触控双区",
+    "poolReshuffled": "本题库已玩完一轮，重新洗牌",
+    "relayTitle": "本场接力",
+    "relayReset": "重置",
+    "relayCleared": "已重置本场记录",
+    "undo": "撤销",
+    "restored": "已恢复",
+    "editCustom": "编辑自定义题库"
   },
   "ja": {
     "name": "日本語",
@@ -375,7 +402,16 @@ const messages = {
     "customSaved": "保存しました",
     "customCleared": "消去しました",
     "howTitle": "遊び方",
-    "howText": "スマホを横向きにしておでこに当てます。前に倒すと正解、後ろに倒すとパス。タッチ2分割では右で正解、左でパスです。"
+    "howText": "スマホを横向きにしておでこに当てます。前に倒すと正解、後ろに倒すとパス。タッチ2分割では右で正解、左でパスです。",
+    "holdUpright": "おでこに垂直に当てて開始",
+    "sensorAutoTouch": "ジャイロ未検出のためタッチ操作に切替",
+    "poolReshuffled": "1周完了・シャッフルしました",
+    "relayTitle": "ラウンド記録",
+    "relayReset": "リセット",
+    "relayCleared": "記録をリセットしました",
+    "undo": "元に戻す",
+    "restored": "元に戻しました",
+    "editCustom": "自作お題を編集"
   },
   "ko": {
     "name": "한국어",
@@ -469,7 +505,16 @@ const messages = {
     "customSaved": "저장됨",
     "customCleared": "초기화됨",
     "howTitle": "게임 방법",
-    "howText": "휴대폰을 가로로 이마에 대세요. 앞으로 숙이면 정답, 뒤로 젖히면 패스입니다. 터치 모드에서는 오른쪽이 정답, 왼쪽이 패스입니다."
+    "howText": "휴대폰을 가로로 이마에 대세요. 앞으로 숙이면 정답, 뒤로 젖히면 패스입니다. 터치 모드에서는 오른쪽이 정답, 왼쪽이 패스입니다.",
+    "holdUpright": "이마에 수직으로 대면 기울기 시작",
+    "sensorAutoTouch": "자이로 미감지 — 터치 모드로 전환됨",
+    "poolReshuffled": "한 바퀴 완료 — 다시 섞었습니다",
+    "relayTitle": "세션 기록",
+    "relayReset": "초기화",
+    "relayCleared": "세션 기록을 초기화했습니다",
+    "undo": "실행 취소",
+    "restored": "복원됨",
+    "editCustom": "직접 만든 덱 편집"
   },
   "es": {
     "name": "Español",
@@ -563,7 +608,16 @@ const messages = {
     "customSaved": "Guardado",
     "customCleared": "Borrado",
     "howTitle": "Cómo jugar",
-    "howText": "Pon el teléfono en horizontal en la frente. Inclina hacia delante para acertar y hacia atrás para pasar. Usa Táctil doble si no hay giroscopio."
+    "howText": "Pon el teléfono en horizontal en la frente. Inclina hacia delante para acertar y hacia atrás para pasar. Usa Táctil doble si no hay giroscopio.",
+    "holdUpright": "Sostén vertical en la frente para activar",
+    "sensorAutoTouch": "Sin giroscopio — cambiado a toque doble",
+    "poolReshuffled": "Mazo completo jugado — barajado",
+    "relayTitle": "Sesión",
+    "relayReset": "Reiniciar",
+    "relayCleared": "Puntajes de sesión reiniciados",
+    "undo": "Deshacer",
+    "restored": "Restaurado",
+    "editCustom": "Editar mazo propio"
   },
   "pt": {
     "name": "Português",
@@ -657,7 +711,16 @@ const messages = {
     "customSaved": "Salvo",
     "customCleared": "Limpo",
     "howTitle": "Como jogar",
-    "howText": "Segure o celular na testa na horizontal. Incline para baixo para acertar e para cima para pular."
+    "howText": "Segure o celular na testa na horizontal. Incline para baixo para acertar e para cima para pular.",
+    "holdUpright": "Segure na vertical na testa para ativar",
+    "sensorAutoTouch": "Sem giroscópio — alternado para toque duplo",
+    "poolReshuffled": "Baralho completo jogado — embaralhado",
+    "relayTitle": "Sessão",
+    "relayReset": "Zerar",
+    "relayCleared": "Placar da sessão zerado",
+    "undo": "Desfazer",
+    "restored": "Restaurado",
+    "editCustom": "Editar baralho próprio"
   },
   "fr": {
     "name": "Français",
@@ -751,7 +814,16 @@ const messages = {
     "customSaved": "Enregistré",
     "customCleared": "Effacé",
     "howTitle": "Règles",
-    "howText": "Tenez le téléphone sur le front à l’horizontale. Penchez vers le bas pour valider, vers le haut pour passer."
+    "howText": "Tenez le téléphone sur le front à l’horizontale. Penchez vers le bas pour valider, vers le haut pour passer.",
+    "holdUpright": "Tenez droit sur le front pour activer",
+    "sensorAutoTouch": "Aucun gyroscope — mode tactile activé",
+    "poolReshuffled": "Paquet terminé — remélangé",
+    "relayTitle": "Session",
+    "relayReset": "Réinitialiser",
+    "relayCleared": "Scores de session réinitialisés",
+    "undo": "Annuler",
+    "restored": "Restauré",
+    "editCustom": "Modifier le paquet"
   },
   "de": {
     "name": "Deutsch",
@@ -845,7 +917,16 @@ const messages = {
     "customSaved": "Gespeichert",
     "customCleared": "Gelöscht",
     "howTitle": "Anleitung",
-    "howText": "Handy quer an die Stirn halten. Nach vorn nicken für Richtig, nach hinten für Weiter."
+    "howText": "Handy quer an die Stirn halten. Nach vorn nicken für Richtig, nach hinten für Weiter.",
+    "holdUpright": "Aufrecht an die Stirn halten zum Starten",
+    "sensorAutoTouch": "Kein Gyroskop — auf Touch gewechselt",
+    "poolReshuffled": "Alle Karten gespielt — neu gemischt",
+    "relayTitle": "Sitzung",
+    "relayReset": "Zurücksetzen",
+    "relayCleared": "Sitzungspunkte zurückgesetzt",
+    "undo": "Rückgängig",
+    "restored": "Wiederhergestellt",
+    "editCustom": "Eigenes Deck bearbeiten"
   },
   "it": {
     "name": "Italiano",
@@ -939,7 +1020,16 @@ const messages = {
     "customSaved": "Salvato",
     "customCleared": "Azzerato",
     "howTitle": "Come giocare",
-    "howText": "Tieni il telefono orizzontale sulla fronte. Inclina avanti per giusto, indietro per saltare."
+    "howText": "Tieni il telefono orizzontale sulla fronte. Inclina avanti per giusto, indietro per saltare.",
+    "holdUpright": "Tieni verticale sulla fronte per attivare",
+    "sensorAutoTouch": "Nessun giroscopio — passato al tocco",
+    "poolReshuffled": "Mazzo completato — rimescolato",
+    "relayTitle": "Sessione",
+    "relayReset": "Azzera",
+    "relayCleared": "Punteggi sessione azzerati",
+    "undo": "Annulla",
+    "restored": "Ripristinato",
+    "editCustom": "Modifica mazzo"
   },
   "ru": {
     "name": "Русский",
@@ -1033,7 +1123,16 @@ const messages = {
     "customSaved": "Сохранено",
     "customCleared": "Очищено",
     "howTitle": "Как играть",
-    "howText": "Держите телефон горизонтально у лба. Наклон вперёд — верно, назад — пропуск."
+    "howText": "Держите телефон горизонтально у лба. Наклон вперёд — верно, назад — пропуск.",
+    "holdUpright": "Держите вертикально у лба для старта",
+    "sensorAutoTouch": "Нет гироскопа — включён сенсорный режим",
+    "poolReshuffled": "Колода пройдена — перемешано заново",
+    "relayTitle": "Сессия",
+    "relayReset": "Сброс",
+    "relayCleared": "Счёт сессии сброшен",
+    "undo": "Отменить",
+    "restored": "Восстановлено",
+    "editCustom": "Редактировать колоду"
   },
   "tr": {
     "name": "Türkçe",
@@ -1127,7 +1226,16 @@ const messages = {
     "customSaved": "Kaydedildi",
     "customCleared": "Temizlendi",
     "howTitle": "Nasıl oynanır",
-    "howText": "Telefonu yatay alnınıza tutun. Öne eğmek doğru, arkaya eğmek pas sayılır."
+    "howText": "Telefonu yatay alnınıza tutun. Öne eğmek doğru, arkaya eğmek pas sayılır.",
+    "holdUpright": "Başlamak için alında dik tutun",
+    "sensorAutoTouch": "Jiroskop yok — dokunmatik moda geçildi",
+    "poolReshuffled": "Deste bitti — yeniden karıştırıldı",
+    "relayTitle": "Oturum",
+    "relayReset": "Sıfırla",
+    "relayCleared": "Oturum puanları sıfırlandı",
+    "undo": "Geri al",
+    "restored": "Geri yüklendi",
+    "editCustom": "Özel desteyi düzenle"
   },
   "ar": {
     "name": "العربية",
@@ -1221,7 +1329,16 @@ const messages = {
     "customSaved": "تم الحفظ",
     "customCleared": "تم المسح",
     "howTitle": "طريقة اللعب",
-    "howText": "ضع الهاتف أفقيًا على جبهتك. أمل للأمام للإجابة الصحيحة وللخلف للتخطي."
+    "howText": "ضع الهاتف أفقيًا على جبهتك. أمل للأمام للإجابة الصحيحة وللخلف للتخطي.",
+    "holdUpright": "أمسك الهاتف عمودياً على الجبهة للبدء",
+    "sensorAutoTouch": "لا يوجد جيروسكوب — تم التبديل للمس",
+    "poolReshuffled": "اكتملت المجموعة — أُعيد الخلط",
+    "relayTitle": "الجلسة",
+    "relayReset": "إعادة ضبط",
+    "relayCleared": "تمت إعادة ضبط نقاط الجلسة",
+    "undo": "تراجع",
+    "restored": "تمت الاستعادة",
+    "editCustom": "تعديل المجموعة المخصصة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1315,7 +1432,16 @@ const messages = {
     "customSaved": "सहेजा गया",
     "customCleared": "हटाया गया",
     "howTitle": "कैसे खेलें",
-    "howText": "फ़ोन को आड़ा माथे पर रखें। आगे झुकें = सही, पीछे = छोड़ें।"
+    "howText": "फ़ोन को आड़ा माथे पर रखें। आगे झुकें = सही, पीछे = छोड़ें।",
+    "holdUpright": "शुरू करने के लिए माथे पर सीधा पकड़ें",
+    "sensorAutoTouch": "जायरोस्कोप नहीं — टच मोड चालू",
+    "poolReshuffled": "पूरा डेक खेला गया — फिर से फेंट दिया",
+    "relayTitle": "सत्र",
+    "relayReset": "रीसेट",
+    "relayCleared": "सत्र स्कोर रीसेट हो गया",
+    "undo": "पूर्ववत",
+    "restored": "पुनर्स्थापित",
+    "editCustom": "कस्टम डेक संपादित करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1409,7 +1535,16 @@ const messages = {
     "customSaved": "সংরক্ষিত",
     "customCleared": "মুছে ফেলা হয়েছে",
     "howTitle": "খেলার নিয়ম",
-    "howText": "ফোন আড়াআড়ি কপালে ধরুন। সামনে ঝুঁকলে সঠিক, পেছনে স্কিপ।"
+    "howText": "ফোন আড়াআড়ি কপালে ধরুন। সামনে ঝুঁকলে সঠিক, পেছনে স্কিপ।",
+    "holdUpright": "শুরু করতে কপালে সোজা ধরে রাখুন",
+    "sensorAutoTouch": "জাইরোস্কোপ নেই — টাচ মোড চালু",
+    "poolReshuffled": "সব কার্ড খেলা শেষ — আবার শাফল করা হলো",
+    "relayTitle": "সেশন",
+    "relayReset": "রিসেট",
+    "relayCleared": "সেশন স্কোর রিসেট হয়েছে",
+    "undo": "পূর্বাবস্থায়",
+    "restored": "পুনরুদ্ধার হয়েছে",
+    "editCustom": "কাস্টম ডেক সম্পাদনা"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1503,7 +1638,16 @@ const messages = {
     "customSaved": "Tersimpan",
     "customCleared": "Dihapus",
     "howTitle": "Cara main",
-    "howText": "Letakkan ponsel mendatar di dahi. Miring ke depan = benar, ke belakang = lewati."
+    "howText": "Letakkan ponsel mendatar di dahi. Miring ke depan = benar, ke belakang = lewati.",
+    "holdUpright": "Pegang tegak di dahi untuk mulai",
+    "sensorAutoTouch": "Tanpa giroskop — beralih ke sentuh ganda",
+    "poolReshuffled": "Semua kartu selesai — dikocok ulang",
+    "relayTitle": "Sesi",
+    "relayReset": "Reset",
+    "relayCleared": "Skor sesi direset",
+    "undo": "Urungkan",
+    "restored": "Dipulihkan",
+    "editCustom": "Edit dek kustom"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1597,7 +1741,16 @@ const messages = {
     "customSaved": "Đã lưu",
     "customCleared": "Đã xóa",
     "howTitle": "Cách chơi",
-    "howText": "Đặt máy ngang trên trán. Cúi xuống là đúng, ngửa lên là bỏ qua."
+    "howText": "Đặt máy ngang trên trán. Cúi xuống là đúng, ngửa lên là bỏ qua.",
+    "holdUpright": "Giữ thẳng đứng trên trán để bắt đầu",
+    "sensorAutoTouch": "Không có con quay — chuyển sang chạm đôi",
+    "poolReshuffled": "Đã chơi hết bộ từ — xáo trộn lại",
+    "relayTitle": "Phiên chơi",
+    "relayReset": "Đặt lại",
+    "relayCleared": "Đã đặt lại điểm phiên",
+    "undo": "Hoàn tác",
+    "restored": "Đã khôi phục",
+    "editCustom": "Sửa bộ từ riêng"
   },
   "th": {
     "name": "ไทย",
@@ -1691,7 +1844,16 @@ const messages = {
     "customSaved": "บันทึกแล้ว",
     "customCleared": "ล้างแล้ว",
     "howTitle": "วิธีเล่น",
-    "howText": "ถือมือถือแนวนอนบนหน้าผาก ก้มลง = ถูก เงยขึ้น = ข้าม"
+    "howText": "ถือมือถือแนวนอนบนหน้าผาก ก้มลง = ถูก เงยขึ้น = ข้าม",
+    "holdUpright": "ถือแนวตั้งบนหน้าผากเพื่อเริ่มเอียง",
+    "sensorAutoTouch": "ไม่พบไจโรสโคป — สลับเป็นโหมดแตะ",
+    "poolReshuffled": "เล่นครบชุดแล้ว — สับไพ่ใหม่",
+    "relayTitle": "รอบนี้",
+    "relayReset": "รีเซ็ต",
+    "relayCleared": "รีเซ็ตคะแนนรอบนี้แล้ว",
+    "undo": "เลิกทำ",
+    "restored": "กู้คืนแล้ว",
+    "editCustom": "แก้ไขชุดคำเอง"
   }
 };
 

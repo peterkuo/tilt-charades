@@ -93,41 +93,38 @@
               </button>
               <button type="button" class="seg-btn" data-mode="taboo" role="radio" aria-checked="false">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
-                <span data-text="modeTaboo">Dialect / Taboo</span>
+                <span data-text="modeTaboo">Taboo Words</span>
               </button>
             </div>
             <p id="modeHintText" class="helper-line" data-text="modeHintTalk">Describe without saying the word</p>
           </div>
 
-          <div class="setup-side">
-            <div class="setup-section">
-              <div class="section-head">
-                <h2 id="durationHeading" data-text="durationLabel">Round Time</h2>
+          <div class="setup-section setup-compact-section">
+            <div class="compact-bar">
+              <div class="compact-group compact-time">
+                <h2 id="durationHeading" class="compact-label" data-text="durationLabel">Round Time</h2>
+                <div id="durationGroup" class="pill-row" role="radiogroup" aria-labelledby="durationHeading">
+                  <button type="button" class="pill-btn active" data-duration="60" role="radio" aria-checked="true">60s</button>
+                  <button type="button" class="pill-btn" data-duration="90" role="radio" aria-checked="false">90s</button>
+                </div>
               </div>
-              <div id="durationGroup" class="pill-row" role="radiogroup" aria-labelledby="durationHeading">
-                <button type="button" class="pill-btn active" data-duration="60" role="radio" aria-checked="true">60s</button>
-                <button type="button" class="pill-btn" data-duration="90" role="radio" aria-checked="false">90s</button>
+              <div class="compact-group compact-control">
+                <h2 id="controlHeading" class="compact-label" data-text="controlLabel">Controls</h2>
+                <div id="controlGroup" class="pill-row" role="radiogroup" aria-labelledby="controlHeading">
+                  <button type="button" class="pill-btn active" data-control="tilt" role="radio" aria-checked="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 17h.01"/></svg>
+                    <span data-text="controlTilt">Motion Tilt</span>
+                  </button>
+                  <button type="button" class="pill-btn" data-control="touch" role="radio" aria-checked="false">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>
+                    <span data-text="controlTouch">Dual Touch</span>
+                  </button>
+                </div>
               </div>
             </div>
-
-            <div class="setup-section">
-              <div class="section-head">
-                <h2 id="controlHeading" data-text="controlLabel">Controls</h2>
-              </div>
-              <div id="controlGroup" class="pill-row" role="radiogroup" aria-labelledby="controlHeading">
-                <button type="button" class="pill-btn active" data-control="tilt" role="radio" aria-checked="true">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 17h.01"/></svg>
-                  <span data-text="controlTilt">Motion Tilt</span>
-                </button>
-                <button type="button" class="pill-btn" data-control="touch" role="radio" aria-checked="false">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>
-                  <span data-text="controlTouch">Dual Touch</span>
-                </button>
-              </div>
-              <div class="sensor-row">
-                <span id="sensorStatus" class="sensor-pill"></span>
-                <button id="btnSensorPerm" class="perm-btn" type="button" hidden data-text="enableMotion">Enable Motion</button>
-              </div>
+            <div class="sensor-row">
+              <span id="sensorStatus" class="sensor-pill"></span>
+              <button id="btnSensorPerm" class="perm-btn" type="button" hidden data-text="enableMotion">Enable Motion</button>
             </div>
           </div>
         </div>
@@ -185,6 +182,10 @@
             <div id="cardTaboos" class="card-taboos" hidden></div>
           </div>
 
+          <div id="tiltArmHint" class="tilt-arm-hint" role="status" aria-live="polite" hidden>
+            <span data-text="holdUpright">Hold upright on forehead to start tilting</span>
+          </div>
+
           <div id="tiltGauge" class="tilt-gauge" aria-hidden="true" hidden>
             <span class="gauge-label gauge-up" data-text="skip">Skip</span>
             <div class="gauge-track">
@@ -228,6 +229,12 @@
 
       <!-- ==================== SUMMARY ==================== -->
       <section id="screenSummary" class="screen screen-summary" hidden aria-labelledby="sumHeading">
+        <div id="relayBar" class="relay-bar" hidden>
+          <span class="relay-title" data-text="relayTitle">Session</span>
+          <div id="relayChips" class="relay-chips" dir="ltr"></div>
+          <button id="btnResetRelay" class="relay-reset-btn" type="button" data-text="relayReset">Reset</button>
+        </div>
+
         <div class="summary-header">
           <div>
             <h2 id="sumHeading" data-text="sumTitle">Round Complete</h2>
@@ -283,7 +290,10 @@
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button id="toastUndo" class="toast-undo" type="button" hidden data-text="undo">Undo</button>
+  </div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog">

@@ -50,18 +50,22 @@ let sensorWatchTimer = null;
 let smoothTilt = 0;
 let hasTiltSample = false;
 let tiltArmed = true;
+let awaitingTiltLevel = false;
 let activeControl = 'tilt';
 
 let audioCtx = null;
 let wakeLock = null;
 let toastTimer = null;
+let toastUndoAction = null;
 let countdownTimer = null;
 let tickTimer = null;
 let rafId = null;
 let feedbackTimer = null;
 
-let deck = [];
-let deckIndex = 0;
+const sessionPools = new Map();
+let sessionRounds = [];
+let activePackId = 'mix';
+let activePackLang = 'en';
 let currentCard = null;
 let cardStartedAt = 0;
 let roundEndAt = 0;
@@ -153,12 +157,35 @@ function customToText(list) {
   return list.map(item => [item.word, ...(item.taboos || [])].join(' / ')).join('\n');
 }
 
-function showToast(msg) {
+function hideToast() {
   const node = el('toast');
-  node.textContent = msg;
-  node.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+  toastTimer = null;
+  toastUndoAction = null;
+  el('toastUndo').hidden = true;
+  node.classList.remove('has-action');
+  if (typeof node.hidePopover === 'function') {
+    try { node.hidePopover(); } catch {}
+  }
+  node.hidden = true;
+}
+
+function showToast(msg, opts = null) {
+  const node = el('toast');
+  const msgEl = el('toastMsg');
+  const undoBtn = el('toastUndo');
+  msgEl.textContent = msg;
+  const hasUndo = Boolean(opts && typeof opts.onUndo === 'function');
+  toastUndoAction = hasUndo ? opts.onUndo : null;
+  undoBtn.hidden = !hasUndo;
+  undoBtn.textContent = opts?.undoLabel || t('undo');
+  node.classList.toggle('has-action', hasUndo);
+  node.hidden = false;
+  if (typeof node.showPopover === 'function') {
+    try { node.showPopover(); } catch {}
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, hasUndo ? 4500 : 2100);
 }
 
 // ==================== PURE WEBAUDIO SYNTHESIS ====================
@@ -268,6 +295,12 @@ function computeForeheadTilt(event) {
   return Math.asin(zn) * 180 / Math.PI;
 }
 
+function updateTiltArmHint() {
+  const hint = el('tiltArmHint');
+  if (!hint) return;
+  hint.hidden = !(roundState === 'play' && activeControl === 'tilt' && awaitingTiltLevel);
+}
+
 function handleOrientation(event) {
   const deg = computeForeheadTilt(event);
   if (deg === null) return;
@@ -279,6 +312,11 @@ function handleOrientation(event) {
       renderSensorStatus();
       if (roundState === 'play' && prefs.control === 'tilt') applyPlayControlLayout();
     }
+    if (roundState === 'play' && activeControl === 'tilt' && Math.abs(deg) > 16) {
+      tiltArmed = false;
+      awaitingTiltLevel = true;
+      updateTiltArmHint();
+    }
   } else {
     smoothTilt = smoothTilt * 0.72 + deg * 0.28;
   }
@@ -286,7 +324,13 @@ function handleOrientation(event) {
     updateTiltGauge(smoothTilt);
     if (inFeedback) return;
     if (!tiltArmed) {
-      if (Math.abs(smoothTilt) <= 16) tiltArmed = true;
+      if (Math.abs(smoothTilt) <= 16) {
+        tiltArmed = true;
+        if (awaitingTiltLevel) {
+          awaitingTiltLevel = false;
+          updateTiltArmHint();
+        }
+      }
       return;
     }
     if (smoothTilt <= -32) {
@@ -432,6 +476,14 @@ function renderSoundButton() {
   el('btnSound').setAttribute('aria-label', t(prefs.sound ? 'soundOn' : 'soundOff'));
 }
 
+function openCustomEditor() {
+  el('customWordsInput').value = customToText(customWords);
+  el('customStatus').textContent = '';
+  renderCustomCount();
+  dialog.showModal();
+  el('customWordsInput').focus();
+}
+
 function renderPackGrid() {
   const grid = el('packGrid');
   const lang = currentLang();
@@ -457,18 +509,28 @@ function renderPackGrid() {
     btn.querySelector('.pack-name').textContent = t(meta.key);
     btn.addEventListener('click', () => {
       if (id === 'custom' && !customWords.length) {
-        el('customWordsInput').value = '';
-        el('customStatus').textContent = '';
-        renderCustomCount();
-        dialog.showModal();
-        el('customWordsInput').focus();
+        openCustomEditor();
         return;
       }
       prefs.pack = id;
       savePrefs();
       renderPackGrid();
     });
-    grid.append(btn);
+
+    if (id === 'custom' && customWords.length > 0) {
+      const wrap = document.createElement('div');
+      wrap.className = 'pack-card-wrap has-edit';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'pack-edit-btn';
+      editBtn.setAttribute('aria-label', t('editCustom'));
+      editBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      editBtn.addEventListener('click', openCustomEditor);
+      wrap.append(btn, editBtn);
+      grid.append(wrap);
+    } else {
+      grid.append(btn);
+    }
   }
 }
 
@@ -527,17 +589,31 @@ function shuffle(arr) {
   return copy;
 }
 
-function nextCardFromDeck() {
-  if (!deck.length) return null;
-  if (deckIndex >= deck.length) {
-    const lastWord = currentCard?.word;
-    deck = shuffle(deck);
-    if (deck.length > 1 && deck[0].word === lastWord) {
-      [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
-    }
-    deckIndex = 0;
+function clearCustomPool() {
+  for (const key of sessionPools.keys()) {
+    if (key.endsWith(':custom')) sessionPools.delete(key);
   }
-  return deck[deckIndex++];
+}
+
+function nextCardFromDeck() {
+  const items = getPackItems(activePackId, activePackLang, customWords);
+  if (!items.length) return null;
+  const key = `${activePackLang}:${activePackId}`;
+  let pool = sessionPools.get(key);
+  if (!pool) {
+    pool = { queue: shuffle(items), cycled: false };
+    sessionPools.set(key, pool);
+  }
+  if (!pool.queue.length) {
+    const fresh = shuffle(items);
+    if (fresh.length > 1 && currentCard && fresh[fresh.length - 1].word === currentCard.word) {
+      [fresh[0], fresh[fresh.length - 1]] = [fresh[fresh.length - 1], fresh[0]];
+    }
+    pool.queue = fresh;
+    if (pool.cycled) showToast(t('poolReshuffled'));
+  }
+  pool.cycled = true;
+  return pool.queue.pop();
 }
 
 function renderCard(card) {
@@ -609,12 +685,13 @@ async function startFlow() {
     activeControl = 'touch';
   }
 
-  deck = shuffle(items);
-  deckIndex = 0;
+  activePackId = prefs.pack;
+  activePackLang = currentLang();
   played = [];
   correctCount = 0;
   inFeedback = false;
-  tiltArmed = true;
+  tiltArmed = false;
+  awaitingTiltLevel = false;
 
   requestWakeLock();
   updateActiveModeBadges();
@@ -644,8 +721,20 @@ function beginRound() {
   el('playScore').textContent = '0';
   el('wordCard').classList.remove('fb-correct', 'fb-skip');
   el('cardFeedback').hidden = true;
+
+  // Hold-to-arm safety gate: if the phone is still tilted (>16 deg) after countdown,
+  // wait until the player holds it upright on their forehead before arming tilt triggers.
+  if (activeControl === 'tilt' && hasTiltSample && Math.abs(smoothTilt) > 16) {
+    tiltArmed = false;
+    awaitingTiltLevel = true;
+  } else {
+    tiltArmed = true;
+    awaitingTiltLevel = false;
+  }
+
   applyPlayControlLayout();
   setScreen('play');
+  updateTiltArmHint();
 
   // If Tilt mode was selected but no sensor data arrives quickly (desktop/sensorless), fall back gracefully.
   if (activeControl === 'tilt' && !hasTiltSample) {
@@ -654,8 +743,11 @@ function beginRound() {
       if (roundState === 'play' && !hasTiltSample && activeControl === 'tilt') {
         sensorState = 'unsupported';
         activeControl = 'touch';
+        awaitingTiltLevel = false;
+        updateTiltArmHint();
         applyPlayControlLayout();
         renderSensorStatus();
+        showToast(t('sensorAutoTouch'));
       }
     }, 1400);
   }
@@ -740,9 +832,12 @@ function finishRound(playAudio = true) {
   clearTimers();
   releaseWakeLock();
   inFeedback = false;
+  awaitingTiltLevel = false;
+  updateTiltArmHint();
   el('wordCard').classList.remove('fb-correct', 'fb-skip');
   el('cardFeedback').hidden = true;
   if (playAudio) soundEnd();
+  sessionRounds.push({ correct: correctCount, total: played.length, pack: prefs.pack });
   renderSummary();
   setScreen('summary');
 }
@@ -751,6 +846,8 @@ function cancelToSetup() {
   clearTimers();
   releaseWakeLock();
   inFeedback = false;
+  awaitingTiltLevel = false;
+  updateTiltArmHint();
   el('wordCard').classList.remove('fb-correct', 'fb-skip');
   el('cardFeedback').hidden = true;
   renderPackGrid();
@@ -758,11 +855,31 @@ function cancelToSetup() {
   setScreen('setup');
 }
 
+function renderRelayBar() {
+  const bar = el('relayBar');
+  const chips = el('relayChips');
+  if (!bar || !chips) return;
+  if (!sessionRounds.length) {
+    bar.hidden = true;
+    chips.replaceChildren();
+    return;
+  }
+  bar.hidden = false;
+  chips.replaceChildren();
+  for (let i = 0; i < sessionRounds.length; i++) {
+    const chip = document.createElement('span');
+    chip.className = 'relay-chip' + (i === sessionRounds.length - 1 ? ' is-current' : '');
+    chip.textContent = `R${i + 1}: ${sessionRounds[i].correct}`;
+    chips.append(chip);
+  }
+}
+
 function formatSec(ms) {
   return (ms / 1000).toFixed(1) + 's';
 }
 
 function renderSummary() {
+  renderRelayBar();
   const skipped = played.length - correctCount;
   el('sumCorrect').textContent = String(correctCount);
   el('sumSkipped').textContent = String(skipped);
@@ -944,9 +1061,30 @@ el('btnManualCorrect').addEventListener('click', () => scoreCard('correct'));
 el('btnPlayAgain').addEventListener('click', () => { startFlow(); });
 el('btnBackSetup').addEventListener('click', cancelToSetup);
 
+el('btnResetRelay').addEventListener('click', () => {
+  if (!sessionRounds.length) return;
+  const prev = sessionRounds.slice();
+  sessionRounds = [];
+  renderRelayBar();
+  showToast(t('relayCleared'), {
+    onUndo: () => {
+      sessionRounds = prev;
+      renderRelayBar();
+      showToast(t('restored'));
+    }
+  });
+});
+
+el('toastUndo').addEventListener('click', () => {
+  const fn = toastUndoAction;
+  hideToast();
+  if (typeof fn === 'function') fn();
+});
+
 el('btnSaveCustom').addEventListener('click', () => {
   const parsed = parseCustomText(el('customWordsInput').value);
   saveCustomWords(parsed);
+  clearCustomPool();
   if (parsed.length) {
     prefs.pack = 'custom';
     savePrefs();
@@ -960,8 +1098,11 @@ el('btnSaveCustom').addEventListener('click', () => {
 });
 
 el('btnClearCustom').addEventListener('click', () => {
+  const prevWords = customWords.slice();
+  const prevPack = prefs.pack;
   el('customWordsInput').value = '';
   saveCustomWords([]);
+  clearCustomPool();
   if (prefs.pack === 'custom') {
     prefs.pack = 'mix';
     savePrefs();
@@ -969,6 +1110,23 @@ el('btnClearCustom').addEventListener('click', () => {
   el('customStatus').textContent = t('customCleared');
   renderCustomCount();
   renderPackGrid();
+  if (prevWords.length) {
+    showToast(t('customCleared'), {
+      onUndo: () => {
+        saveCustomWords(prevWords);
+        clearCustomPool();
+        if (prevPack === 'custom') {
+          prefs.pack = 'custom';
+          savePrefs();
+        }
+        el('customWordsInput').value = customToText(customWords);
+        el('customStatus').textContent = `${t('customSaved')} (${customWords.length})`;
+        renderCustomCount();
+        renderPackGrid();
+        showToast(t('restored'));
+      }
+    });
+  }
 });
 
 document.addEventListener('keydown', event => {
